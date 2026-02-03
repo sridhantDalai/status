@@ -1,1 +1,1 @@
-2026-02-01T14:32:17.000Z | 2026-02-01 | 11/11 | level:3 (high) | seed:rebalance-levels
+2026-02-03T09:21:26.000Z | 2026-02-03 | 1/4 | level:2 (medium) | seed:rebalance-levels
