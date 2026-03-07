@@ -1,18 +1,18 @@
 {
   "simulated": false,
   "mode": "git",
-  "rangeMode": "rolling",
-  "generatedAt": "2026-12-18T08:45:55.665Z",
+  "rangeMode": "custom",
+  "generatedAt": "2026-12-18T08:48:40.899Z",
   "year": null,
   "isLeapYear": false,
-  "seed": "rand-558a4b599298",
+  "seed": "rand-2eefa7876d30",
   "seedIsRandom": true,
   "calendar": {
     "startDate": "2025-12-14",
-    "endDate": "2026-12-18",
+    "endDate": "2026-03-09",
     "startWeekday": 0,
-    "totalDays": 370,
-    "totalWeeks": 53,
+    "totalDays": 86,
+    "totalWeeks": 13,
     "monthLabels": [
       {
         "month": 11,
@@ -33,59 +33,14 @@
         "month": 2,
         "label": "Mar",
         "x": 11
-      },
-      {
-        "month": 3,
-        "label": "Apr",
-        "x": 15
-      },
-      {
-        "month": 4,
-        "label": "May",
-        "x": 19
-      },
-      {
-        "month": 5,
-        "label": "Jun",
-        "x": 24
-      },
-      {
-        "month": 6,
-        "label": "Jul",
-        "x": 28
-      },
-      {
-        "month": 7,
-        "label": "Aug",
-        "x": 32
-      },
-      {
-        "month": 8,
-        "label": "Sep",
-        "x": 37
-      },
-      {
-        "month": 9,
-        "label": "Oct",
-        "x": 41
-      },
-      {
-        "month": 10,
-        "label": "Nov",
-        "x": 46
-      },
-      {
-        "month": 11,
-        "label": "Dec",
-        "x": 50
       }
     ]
   },
   "probabilities": {
-    "inactive": 0.25,
-    "low": 0.25,
-    "medium": 0.24,
-    "high": 0.16,
+    "inactive": 0.3,
+    "low": 0.24,
+    "medium": 0.22,
+    "high": 0.14,
     "very-high": 0.1
   },
   "levels": {
@@ -103,7 +58,7 @@
       "type": "low",
       "label": "Low",
       "minCount": 1,
-      "maxCount": 2,
+      "maxCount": 1,
       "color": "#9be9a8",
       "darkColor": "#0e4429"
     },
@@ -111,8 +66,8 @@
       "level": 2,
       "type": "medium",
       "label": "Medium",
-      "minCount": 3,
-      "maxCount": 5,
+      "minCount": 2,
+      "maxCount": 3,
       "color": "#40c463",
       "darkColor": "#006d32"
     },
@@ -120,8 +75,8 @@
       "level": 3,
       "type": "high",
       "label": "High",
-      "minCount": 6,
-      "maxCount": 9,
+      "minCount": 4,
+      "maxCount": 5,
       "color": "#30a14e",
       "darkColor": "#26a641"
     },
@@ -129,38 +84,38 @@
       "level": 4,
       "type": "very-high",
       "label": "Very high",
-      "minCount": 10,
-      "maxCount": 15,
+      "minCount": 6,
+      "maxCount": 8,
       "color": "#216e39",
       "darkColor": "#39d353"
     }
   },
   "summary": {
-    "totalContributions": 1335,
-    "activeDays": 276,
-    "inactiveDays": 94,
-    "longestActiveStreak": 18,
-    "longestInactiveStreak": 5,
+    "totalContributions": 519,
+    "activeDays": 84,
+    "inactiveDays": 2,
+    "longestActiveStreak": 73,
+    "longestInactiveStreak": 1,
     "distribution": {
       "inactive": {
-        "days": 94,
-        "percentage": 25.41
+        "days": 2,
+        "percentage": 2.33
       },
       "low": {
-        "days": 94,
-        "percentage": 25.41
+        "days": 10,
+        "percentage": 11.63
       },
       "medium": {
-        "days": 100,
-        "percentage": 27.03
+        "days": 15,
+        "percentage": 17.44
       },
       "high": {
-        "days": 50,
-        "percentage": 13.51
+        "days": 20,
+        "percentage": 23.26
       },
       "very-high": {
-        "days": 32,
-        "percentage": 8.65
+        "days": 39,
+        "percentage": 45.35
       }
     }
   },
@@ -175,17 +130,17 @@
     },
     {
       "date": "2025-12-15",
-      "count": 2,
-      "level": 1,
-      "type": "low",
+      "count": 5,
+      "level": 3,
+      "type": "high",
       "x": 0,
       "y": 1
     },
     {
       "date": "2025-12-16",
-      "count": 2,
-      "level": 1,
-      "type": "low",
+      "count": 7,
+      "level": 4,
+      "type": "very-high",
       "x": 0,
       "y": 2
     },
@@ -199,7 +154,7 @@
     },
     {
       "date": "2025-12-18",
-      "count": 11,
+      "count": 12,
       "level": 4,
       "type": "very-high",
       "x": 0,
@@ -207,81 +162,81 @@
     },
     {
       "date": "2025-12-19",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
+      "count": 6,
+      "level": 4,
+      "type": "very-high",
       "x": 0,
       "y": 5
     },
     {
       "date": "2025-12-20",
-      "count": 1,
-      "level": 1,
-      "type": "low",
+      "count": 5,
+      "level": 3,
+      "type": "high",
       "x": 0,
       "y": 6
     },
     {
       "date": "2025-12-21",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
+      "count": 4,
+      "level": 3,
+      "type": "high",
       "x": 1,
       "y": 0
     },
     {
       "date": "2025-12-22",
-      "count": 2,
-      "level": 1,
-      "type": "low",
+      "count": 3,
+      "level": 2,
+      "type": "medium",
       "x": 1,
       "y": 1
     },
     {
       "date": "2025-12-23",
       "count": 5,
-      "level": 2,
-      "type": "medium",
+      "level": 3,
+      "type": "high",
       "x": 1,
       "y": 2
     },
     {
       "date": "2025-12-24",
-      "count": 7,
-      "level": 3,
-      "type": "high",
+      "count": 9,
+      "level": 4,
+      "type": "very-high",
       "x": 1,
       "y": 3
     },
     {
       "date": "2025-12-25",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 6,
+      "level": 4,
+      "type": "very-high",
       "x": 1,
       "y": 4
     },
     {
       "date": "2025-12-26",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
+      "count": 7,
+      "level": 4,
+      "type": "very-high",
       "x": 1,
       "y": 5
     },
     {
       "date": "2025-12-27",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 1,
+      "level": 1,
+      "type": "low",
       "x": 1,
       "y": 6
     },
     {
       "date": "2025-12-28",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
+      "count": 6,
+      "level": 4,
+      "type": "very-high",
       "x": 2,
       "y": 0
     },
@@ -303,41 +258,41 @@
     },
     {
       "date": "2025-12-31",
-      "count": 1,
-      "level": 1,
-      "type": "low",
+      "count": 7,
+      "level": 4,
+      "type": "very-high",
       "x": 2,
       "y": 3
     },
     {
       "date": "2026-01-01",
-      "count": 2,
-      "level": 1,
-      "type": "low",
+      "count": 3,
+      "level": 2,
+      "type": "medium",
       "x": 2,
       "y": 4
     },
     {
       "date": "2026-01-02",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 2,
+      "level": 2,
+      "type": "medium",
       "x": 2,
       "y": 5
     },
     {
       "date": "2026-01-03",
       "count": 6,
-      "level": 3,
-      "type": "high",
+      "level": 4,
+      "type": "very-high",
       "x": 2,
       "y": 6
     },
     {
       "date": "2026-01-04",
       "count": 9,
-      "level": 3,
-      "type": "high",
+      "level": 4,
+      "type": "very-high",
       "x": 3,
       "y": 0
     },
@@ -352,14 +307,14 @@
     {
       "date": "2026-01-06",
       "count": 2,
-      "level": 1,
-      "type": "low",
+      "level": 2,
+      "type": "medium",
       "x": 3,
       "y": 2
     },
     {
       "date": "2026-01-07",
-      "count": 10,
+      "count": 17,
       "level": 4,
       "type": "very-high",
       "x": 3,
@@ -367,9 +322,9 @@
     },
     {
       "date": "2026-01-08",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 1,
+      "level": 1,
+      "type": "low",
       "x": 3,
       "y": 4
     },
@@ -383,23 +338,23 @@
     },
     {
       "date": "2026-01-10",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 1,
+      "level": 1,
+      "type": "low",
       "x": 3,
       "y": 6
     },
     {
       "date": "2026-01-11",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 2,
+      "level": 2,
+      "type": "medium",
       "x": 4,
       "y": 0
     },
     {
       "date": "2026-01-12",
-      "count": 11,
+      "count": 18,
       "level": 4,
       "type": "very-high",
       "x": 4,
@@ -423,25 +378,25 @@
     },
     {
       "date": "2026-01-15",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
+      "count": 6,
+      "level": 4,
+      "type": "very-high",
       "x": 4,
       "y": 4
     },
     {
       "date": "2026-01-16",
-      "count": 7,
-      "level": 3,
-      "type": "high",
+      "count": 10,
+      "level": 4,
+      "type": "very-high",
       "x": 4,
       "y": 5
     },
     {
       "date": "2026-01-17",
       "count": 5,
-      "level": 2,
-      "type": "medium",
+      "level": 3,
+      "type": "high",
       "x": 4,
       "y": 6
     },
@@ -455,151 +410,151 @@
     },
     {
       "date": "2026-01-19",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
+      "count": 4,
+      "level": 3,
+      "type": "high",
       "x": 5,
       "y": 1
     },
     {
       "date": "2026-01-20",
-      "count": 8,
-      "level": 3,
-      "type": "high",
+      "count": 16,
+      "level": 4,
+      "type": "very-high",
       "x": 5,
       "y": 2
     },
     {
       "date": "2026-01-21",
-      "count": 2,
-      "level": 1,
-      "type": "low",
+      "count": 6,
+      "level": 4,
+      "type": "very-high",
       "x": 5,
       "y": 3
     },
     {
       "date": "2026-01-22",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 4,
+      "level": 3,
+      "type": "high",
       "x": 5,
       "y": 4
     },
     {
       "date": "2026-01-23",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 8,
+      "level": 4,
+      "type": "very-high",
       "x": 5,
       "y": 5
     },
     {
       "date": "2026-01-24",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 6,
+      "level": 4,
+      "type": "very-high",
       "x": 5,
       "y": 6
     },
     {
       "date": "2026-01-25",
       "count": 4,
-      "level": 2,
-      "type": "medium",
+      "level": 3,
+      "type": "high",
       "x": 6,
       "y": 0
     },
     {
       "date": "2026-01-26",
-      "count": 7,
-      "level": 3,
-      "type": "high",
+      "count": 11,
+      "level": 4,
+      "type": "very-high",
       "x": 6,
       "y": 1
     },
     {
       "date": "2026-01-27",
-      "count": 8,
-      "level": 3,
-      "type": "high",
+      "count": 11,
+      "level": 4,
+      "type": "very-high",
       "x": 6,
       "y": 2
     },
     {
       "date": "2026-01-28",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
+      "count": 11,
+      "level": 4,
+      "type": "very-high",
       "x": 6,
       "y": 3
     },
     {
       "date": "2026-01-29",
-      "count": 8,
-      "level": 3,
-      "type": "high",
+      "count": 9,
+      "level": 4,
+      "type": "very-high",
       "x": 6,
       "y": 4
     },
     {
       "date": "2026-01-30",
-      "count": 1,
-      "level": 1,
-      "type": "low",
+      "count": 2,
+      "level": 2,
+      "type": "medium",
       "x": 6,
       "y": 5
     },
     {
       "date": "2026-01-31",
-      "count": 2,
-      "level": 1,
-      "type": "low",
+      "count": 5,
+      "level": 3,
+      "type": "high",
       "x": 6,
       "y": 6
     },
     {
       "date": "2026-02-01",
-      "count": 2,
-      "level": 1,
-      "type": "low",
+      "count": 4,
+      "level": 3,
+      "type": "high",
       "x": 7,
       "y": 0
     },
     {
       "date": "2026-02-02",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 5,
+      "level": 3,
+      "type": "high",
       "x": 7,
       "y": 1
     },
     {
       "date": "2026-02-03",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 2,
+      "level": 2,
+      "type": "medium",
       "x": 7,
       "y": 2
     },
     {
       "date": "2026-02-04",
       "count": 6,
-      "level": 3,
-      "type": "high",
+      "level": 4,
+      "type": "very-high",
       "x": 7,
       "y": 3
     },
     {
       "date": "2026-02-05",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
+      "count": 8,
+      "level": 4,
+      "type": "very-high",
       "x": 7,
       "y": 4
     },
     {
       "date": "2026-02-06",
-      "count": 15,
+      "count": 16,
       "level": 4,
       "type": "very-high",
       "x": 7,
@@ -607,23 +562,23 @@
     },
     {
       "date": "2026-02-07",
-      "count": 2,
-      "level": 1,
-      "type": "low",
+      "count": 7,
+      "level": 4,
+      "type": "very-high",
       "x": 7,
       "y": 6
     },
     {
       "date": "2026-02-08",
       "count": 2,
-      "level": 1,
-      "type": "low",
+      "level": 2,
+      "type": "medium",
       "x": 8,
       "y": 0
     },
     {
       "date": "2026-02-09",
-      "count": 13,
+      "count": 14,
       "level": 4,
       "type": "very-high",
       "x": 8,
@@ -631,9 +586,9 @@
     },
     {
       "date": "2026-02-10",
-      "count": 1,
-      "level": 1,
-      "type": "low",
+      "count": 3,
+      "level": 2,
+      "type": "medium",
       "x": 8,
       "y": 2
     },
@@ -647,17 +602,17 @@
     },
     {
       "date": "2026-02-12",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
+      "count": 5,
+      "level": 3,
+      "type": "high",
       "x": 8,
       "y": 4
     },
     {
       "date": "2026-02-13",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
+      "count": 4,
+      "level": 3,
+      "type": "high",
       "x": 8,
       "y": 5
     },
@@ -672,64 +627,64 @@
     {
       "date": "2026-02-15",
       "count": 5,
-      "level": 2,
-      "type": "medium",
+      "level": 3,
+      "type": "high",
       "x": 9,
       "y": 0
     },
     {
       "date": "2026-02-16",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
+      "count": 8,
+      "level": 4,
+      "type": "very-high",
       "x": 9,
       "y": 1
     },
     {
       "date": "2026-02-17",
       "count": 5,
-      "level": 2,
-      "type": "medium",
+      "level": 3,
+      "type": "high",
       "x": 9,
       "y": 2
     },
     {
       "date": "2026-02-18",
-      "count": 2,
-      "level": 1,
-      "type": "low",
+      "count": 3,
+      "level": 2,
+      "type": "medium",
       "x": 9,
       "y": 3
     },
     {
       "date": "2026-02-19",
       "count": 4,
-      "level": 2,
-      "type": "medium",
+      "level": 3,
+      "type": "high",
       "x": 9,
       "y": 4
     },
     {
       "date": "2026-02-20",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
+      "count": 5,
+      "level": 3,
+      "type": "high",
       "x": 9,
       "y": 5
     },
     {
       "date": "2026-02-21",
-      "count": 2,
-      "level": 1,
-      "type": "low",
+      "count": 10,
+      "level": 4,
+      "type": "very-high",
       "x": 9,
       "y": 6
     },
     {
       "date": "2026-02-22",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 7,
+      "level": 4,
+      "type": "very-high",
       "x": 10,
       "y": 0
     },
@@ -759,7 +714,7 @@
     },
     {
       "date": "2026-02-26",
-      "count": 10,
+      "count": 12,
       "level": 4,
       "type": "very-high",
       "x": 10,
@@ -767,39 +722,39 @@
     },
     {
       "date": "2026-02-27",
-      "count": 9,
-      "level": 3,
-      "type": "high",
+      "count": 13,
+      "level": 4,
+      "type": "very-high",
       "x": 10,
       "y": 5
     },
     {
       "date": "2026-02-28",
-      "count": 9,
-      "level": 3,
-      "type": "high",
+      "count": 10,
+      "level": 4,
+      "type": "very-high",
       "x": 10,
       "y": 6
     },
     {
       "date": "2026-03-01",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 4,
+      "level": 3,
+      "type": "high",
       "x": 11,
       "y": 0
     },
     {
       "date": "2026-03-02",
-      "count": 6,
-      "level": 3,
-      "type": "high",
+      "count": 7,
+      "level": 4,
+      "type": "very-high",
       "x": 11,
       "y": 1
     },
     {
       "date": "2026-03-03",
-      "count": 15,
+      "count": 16,
       "level": 4,
       "type": "very-high",
       "x": 11,
@@ -807,7 +762,7 @@
     },
     {
       "date": "2026-03-04",
-      "count": 12,
+      "count": 13,
       "level": 4,
       "type": "very-high",
       "x": 11,
@@ -815,25 +770,25 @@
     },
     {
       "date": "2026-03-05",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
+      "count": 6,
+      "level": 4,
+      "type": "very-high",
       "x": 11,
       "y": 4
     },
     {
       "date": "2026-03-06",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 4,
+      "level": 3,
+      "type": "high",
       "x": 11,
       "y": 5
     },
     {
       "date": "2026-03-07",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
+      "count": 4,
+      "level": 3,
+      "type": "high",
       "x": 11,
       "y": 6
     },
@@ -852,2287 +807,15 @@
       "type": "very-high",
       "x": 12,
       "y": 1
-    },
-    {
-      "date": "2026-03-10",
-      "count": 13,
-      "level": 4,
-      "type": "very-high",
-      "x": 12,
-      "y": 2
-    },
-    {
-      "date": "2026-03-11",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 12,
-      "y": 3
-    },
-    {
-      "date": "2026-03-12",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 12,
-      "y": 4
-    },
-    {
-      "date": "2026-03-13",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 12,
-      "y": 5
-    },
-    {
-      "date": "2026-03-14",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 12,
-      "y": 6
-    },
-    {
-      "date": "2026-03-15",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 13,
-      "y": 0
-    },
-    {
-      "date": "2026-03-16",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 13,
-      "y": 1
-    },
-    {
-      "date": "2026-03-17",
-      "count": 6,
-      "level": 3,
-      "type": "high",
-      "x": 13,
-      "y": 2
-    },
-    {
-      "date": "2026-03-18",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 13,
-      "y": 3
-    },
-    {
-      "date": "2026-03-19",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 13,
-      "y": 4
-    },
-    {
-      "date": "2026-03-20",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 13,
-      "y": 5
-    },
-    {
-      "date": "2026-03-21",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 13,
-      "y": 6
-    },
-    {
-      "date": "2026-03-22",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 14,
-      "y": 0
-    },
-    {
-      "date": "2026-03-23",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 14,
-      "y": 1
-    },
-    {
-      "date": "2026-03-24",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 14,
-      "y": 2
-    },
-    {
-      "date": "2026-03-25",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 14,
-      "y": 3
-    },
-    {
-      "date": "2026-03-26",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 14,
-      "y": 4
-    },
-    {
-      "date": "2026-03-27",
-      "count": 6,
-      "level": 3,
-      "type": "high",
-      "x": 14,
-      "y": 5
-    },
-    {
-      "date": "2026-03-28",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 14,
-      "y": 6
-    },
-    {
-      "date": "2026-03-29",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 15,
-      "y": 0
-    },
-    {
-      "date": "2026-03-30",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 15,
-      "y": 1
-    },
-    {
-      "date": "2026-03-31",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 15,
-      "y": 2
-    },
-    {
-      "date": "2026-04-01",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 15,
-      "y": 3
-    },
-    {
-      "date": "2026-04-02",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 15,
-      "y": 4
-    },
-    {
-      "date": "2026-04-03",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 15,
-      "y": 5
-    },
-    {
-      "date": "2026-04-04",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 15,
-      "y": 6
-    },
-    {
-      "date": "2026-04-05",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 16,
-      "y": 0
-    },
-    {
-      "date": "2026-04-06",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 16,
-      "y": 1
-    },
-    {
-      "date": "2026-04-07",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 16,
-      "y": 2
-    },
-    {
-      "date": "2026-04-08",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 16,
-      "y": 3
-    },
-    {
-      "date": "2026-04-09",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 16,
-      "y": 4
-    },
-    {
-      "date": "2026-04-10",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 16,
-      "y": 5
-    },
-    {
-      "date": "2026-04-11",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 16,
-      "y": 6
-    },
-    {
-      "date": "2026-04-12",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 17,
-      "y": 0
-    },
-    {
-      "date": "2026-04-13",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 17,
-      "y": 1
-    },
-    {
-      "date": "2026-04-14",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 17,
-      "y": 2
-    },
-    {
-      "date": "2026-04-15",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 17,
-      "y": 3
-    },
-    {
-      "date": "2026-04-16",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 17,
-      "y": 4
-    },
-    {
-      "date": "2026-04-17",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 17,
-      "y": 5
-    },
-    {
-      "date": "2026-04-18",
-      "count": 6,
-      "level": 3,
-      "type": "high",
-      "x": 17,
-      "y": 6
-    },
-    {
-      "date": "2026-04-19",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 18,
-      "y": 0
-    },
-    {
-      "date": "2026-04-20",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 18,
-      "y": 1
-    },
-    {
-      "date": "2026-04-21",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 18,
-      "y": 2
-    },
-    {
-      "date": "2026-04-22",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 18,
-      "y": 3
-    },
-    {
-      "date": "2026-04-23",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 18,
-      "y": 4
-    },
-    {
-      "date": "2026-04-24",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 18,
-      "y": 5
-    },
-    {
-      "date": "2026-04-25",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 18,
-      "y": 6
-    },
-    {
-      "date": "2026-04-26",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 19,
-      "y": 0
-    },
-    {
-      "date": "2026-04-27",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 19,
-      "y": 1
-    },
-    {
-      "date": "2026-04-28",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 19,
-      "y": 2
-    },
-    {
-      "date": "2026-04-29",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 19,
-      "y": 3
-    },
-    {
-      "date": "2026-04-30",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 19,
-      "y": 4
-    },
-    {
-      "date": "2026-05-01",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 19,
-      "y": 5
-    },
-    {
-      "date": "2026-05-02",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 19,
-      "y": 6
-    },
-    {
-      "date": "2026-05-03",
-      "count": 7,
-      "level": 3,
-      "type": "high",
-      "x": 20,
-      "y": 0
-    },
-    {
-      "date": "2026-05-04",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 20,
-      "y": 1
-    },
-    {
-      "date": "2026-05-05",
-      "count": 7,
-      "level": 3,
-      "type": "high",
-      "x": 20,
-      "y": 2
-    },
-    {
-      "date": "2026-05-06",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 20,
-      "y": 3
-    },
-    {
-      "date": "2026-05-07",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 20,
-      "y": 4
-    },
-    {
-      "date": "2026-05-08",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 20,
-      "y": 5
-    },
-    {
-      "date": "2026-05-09",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 20,
-      "y": 6
-    },
-    {
-      "date": "2026-05-10",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 21,
-      "y": 0
-    },
-    {
-      "date": "2026-05-11",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 21,
-      "y": 1
-    },
-    {
-      "date": "2026-05-12",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 21,
-      "y": 2
-    },
-    {
-      "date": "2026-05-13",
-      "count": 10,
-      "level": 4,
-      "type": "very-high",
-      "x": 21,
-      "y": 3
-    },
-    {
-      "date": "2026-05-14",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 21,
-      "y": 4
-    },
-    {
-      "date": "2026-05-15",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 21,
-      "y": 5
-    },
-    {
-      "date": "2026-05-16",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 21,
-      "y": 6
-    },
-    {
-      "date": "2026-05-17",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 22,
-      "y": 0
-    },
-    {
-      "date": "2026-05-18",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 22,
-      "y": 1
-    },
-    {
-      "date": "2026-05-19",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 22,
-      "y": 2
-    },
-    {
-      "date": "2026-05-20",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 22,
-      "y": 3
-    },
-    {
-      "date": "2026-05-21",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 22,
-      "y": 4
-    },
-    {
-      "date": "2026-05-22",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 22,
-      "y": 5
-    },
-    {
-      "date": "2026-05-23",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 22,
-      "y": 6
-    },
-    {
-      "date": "2026-05-24",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 23,
-      "y": 0
-    },
-    {
-      "date": "2026-05-25",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 23,
-      "y": 1
-    },
-    {
-      "date": "2026-05-26",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 23,
-      "y": 2
-    },
-    {
-      "date": "2026-05-27",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 23,
-      "y": 3
-    },
-    {
-      "date": "2026-05-28",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 23,
-      "y": 4
-    },
-    {
-      "date": "2026-05-29",
-      "count": 12,
-      "level": 4,
-      "type": "very-high",
-      "x": 23,
-      "y": 5
-    },
-    {
-      "date": "2026-05-30",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 23,
-      "y": 6
-    },
-    {
-      "date": "2026-05-31",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 24,
-      "y": 0
-    },
-    {
-      "date": "2026-06-01",
-      "count": 14,
-      "level": 4,
-      "type": "very-high",
-      "x": 24,
-      "y": 1
-    },
-    {
-      "date": "2026-06-02",
-      "count": 11,
-      "level": 4,
-      "type": "very-high",
-      "x": 24,
-      "y": 2
-    },
-    {
-      "date": "2026-06-03",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 24,
-      "y": 3
-    },
-    {
-      "date": "2026-06-04",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 24,
-      "y": 4
-    },
-    {
-      "date": "2026-06-05",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 24,
-      "y": 5
-    },
-    {
-      "date": "2026-06-06",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 24,
-      "y": 6
-    },
-    {
-      "date": "2026-06-07",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 25,
-      "y": 0
-    },
-    {
-      "date": "2026-06-08",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 25,
-      "y": 1
-    },
-    {
-      "date": "2026-06-09",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 25,
-      "y": 2
-    },
-    {
-      "date": "2026-06-10",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 25,
-      "y": 3
-    },
-    {
-      "date": "2026-06-11",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 25,
-      "y": 4
-    },
-    {
-      "date": "2026-06-12",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 25,
-      "y": 5
-    },
-    {
-      "date": "2026-06-13",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 25,
-      "y": 6
-    },
-    {
-      "date": "2026-06-14",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 26,
-      "y": 0
-    },
-    {
-      "date": "2026-06-15",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 26,
-      "y": 1
-    },
-    {
-      "date": "2026-06-16",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 26,
-      "y": 2
-    },
-    {
-      "date": "2026-06-17",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 26,
-      "y": 3
-    },
-    {
-      "date": "2026-06-18",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 26,
-      "y": 4
-    },
-    {
-      "date": "2026-06-19",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 26,
-      "y": 5
-    },
-    {
-      "date": "2026-06-20",
-      "count": 6,
-      "level": 3,
-      "type": "high",
-      "x": 26,
-      "y": 6
-    },
-    {
-      "date": "2026-06-21",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 27,
-      "y": 0
-    },
-    {
-      "date": "2026-06-22",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 27,
-      "y": 1
-    },
-    {
-      "date": "2026-06-23",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 27,
-      "y": 2
-    },
-    {
-      "date": "2026-06-24",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 27,
-      "y": 3
-    },
-    {
-      "date": "2026-06-25",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 27,
-      "y": 4
-    },
-    {
-      "date": "2026-06-26",
-      "count": 15,
-      "level": 4,
-      "type": "very-high",
-      "x": 27,
-      "y": 5
-    },
-    {
-      "date": "2026-06-27",
-      "count": 10,
-      "level": 4,
-      "type": "very-high",
-      "x": 27,
-      "y": 6
-    },
-    {
-      "date": "2026-06-28",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 28,
-      "y": 0
-    },
-    {
-      "date": "2026-06-29",
-      "count": 7,
-      "level": 3,
-      "type": "high",
-      "x": 28,
-      "y": 1
-    },
-    {
-      "date": "2026-06-30",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 28,
-      "y": 2
-    },
-    {
-      "date": "2026-07-01",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 28,
-      "y": 3
-    },
-    {
-      "date": "2026-07-02",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 28,
-      "y": 4
-    },
-    {
-      "date": "2026-07-03",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 28,
-      "y": 5
-    },
-    {
-      "date": "2026-07-04",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 28,
-      "y": 6
-    },
-    {
-      "date": "2026-07-05",
-      "count": 15,
-      "level": 4,
-      "type": "very-high",
-      "x": 29,
-      "y": 0
-    },
-    {
-      "date": "2026-07-06",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 29,
-      "y": 1
-    },
-    {
-      "date": "2026-07-07",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 29,
-      "y": 2
-    },
-    {
-      "date": "2026-07-08",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 29,
-      "y": 3
-    },
-    {
-      "date": "2026-07-09",
-      "count": 15,
-      "level": 4,
-      "type": "very-high",
-      "x": 29,
-      "y": 4
-    },
-    {
-      "date": "2026-07-10",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 29,
-      "y": 5
-    },
-    {
-      "date": "2026-07-11",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 29,
-      "y": 6
-    },
-    {
-      "date": "2026-07-12",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 30,
-      "y": 0
-    },
-    {
-      "date": "2026-07-13",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 30,
-      "y": 1
-    },
-    {
-      "date": "2026-07-14",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 30,
-      "y": 2
-    },
-    {
-      "date": "2026-07-15",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 30,
-      "y": 3
-    },
-    {
-      "date": "2026-07-16",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 30,
-      "y": 4
-    },
-    {
-      "date": "2026-07-17",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 30,
-      "y": 5
-    },
-    {
-      "date": "2026-07-18",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 30,
-      "y": 6
-    },
-    {
-      "date": "2026-07-19",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 31,
-      "y": 0
-    },
-    {
-      "date": "2026-07-20",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 31,
-      "y": 1
-    },
-    {
-      "date": "2026-07-21",
-      "count": 12,
-      "level": 4,
-      "type": "very-high",
-      "x": 31,
-      "y": 2
-    },
-    {
-      "date": "2026-07-22",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 31,
-      "y": 3
-    },
-    {
-      "date": "2026-07-23",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 31,
-      "y": 4
-    },
-    {
-      "date": "2026-07-24",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 31,
-      "y": 5
-    },
-    {
-      "date": "2026-07-25",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 31,
-      "y": 6
-    },
-    {
-      "date": "2026-07-26",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 32,
-      "y": 0
-    },
-    {
-      "date": "2026-07-27",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 32,
-      "y": 1
-    },
-    {
-      "date": "2026-07-28",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 32,
-      "y": 2
-    },
-    {
-      "date": "2026-07-29",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 32,
-      "y": 3
-    },
-    {
-      "date": "2026-07-30",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 32,
-      "y": 4
-    },
-    {
-      "date": "2026-07-31",
-      "count": 11,
-      "level": 4,
-      "type": "very-high",
-      "x": 32,
-      "y": 5
-    },
-    {
-      "date": "2026-08-01",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 32,
-      "y": 6
-    },
-    {
-      "date": "2026-08-02",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 33,
-      "y": 0
-    },
-    {
-      "date": "2026-08-03",
-      "count": 7,
-      "level": 3,
-      "type": "high",
-      "x": 33,
-      "y": 1
-    },
-    {
-      "date": "2026-08-04",
-      "count": 12,
-      "level": 4,
-      "type": "very-high",
-      "x": 33,
-      "y": 2
-    },
-    {
-      "date": "2026-08-05",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 33,
-      "y": 3
-    },
-    {
-      "date": "2026-08-06",
-      "count": 7,
-      "level": 3,
-      "type": "high",
-      "x": 33,
-      "y": 4
-    },
-    {
-      "date": "2026-08-07",
-      "count": 14,
-      "level": 4,
-      "type": "very-high",
-      "x": 33,
-      "y": 5
-    },
-    {
-      "date": "2026-08-08",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 33,
-      "y": 6
-    },
-    {
-      "date": "2026-08-09",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 34,
-      "y": 0
-    },
-    {
-      "date": "2026-08-10",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 34,
-      "y": 1
-    },
-    {
-      "date": "2026-08-11",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 34,
-      "y": 2
-    },
-    {
-      "date": "2026-08-12",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 34,
-      "y": 3
-    },
-    {
-      "date": "2026-08-13",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 34,
-      "y": 4
-    },
-    {
-      "date": "2026-08-14",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 34,
-      "y": 5
-    },
-    {
-      "date": "2026-08-15",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 34,
-      "y": 6
-    },
-    {
-      "date": "2026-08-16",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 35,
-      "y": 0
-    },
-    {
-      "date": "2026-08-17",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 35,
-      "y": 1
-    },
-    {
-      "date": "2026-08-18",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 35,
-      "y": 2
-    },
-    {
-      "date": "2026-08-19",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 35,
-      "y": 3
-    },
-    {
-      "date": "2026-08-20",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 35,
-      "y": 4
-    },
-    {
-      "date": "2026-08-21",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 35,
-      "y": 5
-    },
-    {
-      "date": "2026-08-22",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 35,
-      "y": 6
-    },
-    {
-      "date": "2026-08-23",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 36,
-      "y": 0
-    },
-    {
-      "date": "2026-08-24",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 36,
-      "y": 1
-    },
-    {
-      "date": "2026-08-25",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 36,
-      "y": 2
-    },
-    {
-      "date": "2026-08-26",
-      "count": 7,
-      "level": 3,
-      "type": "high",
-      "x": 36,
-      "y": 3
-    },
-    {
-      "date": "2026-08-27",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 36,
-      "y": 4
-    },
-    {
-      "date": "2026-08-28",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 36,
-      "y": 5
-    },
-    {
-      "date": "2026-08-29",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 36,
-      "y": 6
-    },
-    {
-      "date": "2026-08-30",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 37,
-      "y": 0
-    },
-    {
-      "date": "2026-08-31",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 37,
-      "y": 1
-    },
-    {
-      "date": "2026-09-01",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 37,
-      "y": 2
-    },
-    {
-      "date": "2026-09-02",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 37,
-      "y": 3
-    },
-    {
-      "date": "2026-09-03",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 37,
-      "y": 4
-    },
-    {
-      "date": "2026-09-04",
-      "count": 14,
-      "level": 4,
-      "type": "very-high",
-      "x": 37,
-      "y": 5
-    },
-    {
-      "date": "2026-09-05",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 37,
-      "y": 6
-    },
-    {
-      "date": "2026-09-06",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 38,
-      "y": 0
-    },
-    {
-      "date": "2026-09-07",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 38,
-      "y": 1
-    },
-    {
-      "date": "2026-09-08",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 38,
-      "y": 2
-    },
-    {
-      "date": "2026-09-09",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 38,
-      "y": 3
-    },
-    {
-      "date": "2026-09-10",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 38,
-      "y": 4
-    },
-    {
-      "date": "2026-09-11",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 38,
-      "y": 5
-    },
-    {
-      "date": "2026-09-12",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 38,
-      "y": 6
-    },
-    {
-      "date": "2026-09-13",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 39,
-      "y": 0
-    },
-    {
-      "date": "2026-09-14",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 39,
-      "y": 1
-    },
-    {
-      "date": "2026-09-15",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 39,
-      "y": 2
-    },
-    {
-      "date": "2026-09-16",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 39,
-      "y": 3
-    },
-    {
-      "date": "2026-09-17",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 39,
-      "y": 4
-    },
-    {
-      "date": "2026-09-18",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 39,
-      "y": 5
-    },
-    {
-      "date": "2026-09-19",
-      "count": 12,
-      "level": 4,
-      "type": "very-high",
-      "x": 39,
-      "y": 6
-    },
-    {
-      "date": "2026-09-20",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 40,
-      "y": 0
-    },
-    {
-      "date": "2026-09-21",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 40,
-      "y": 1
-    },
-    {
-      "date": "2026-09-22",
-      "count": 6,
-      "level": 3,
-      "type": "high",
-      "x": 40,
-      "y": 2
-    },
-    {
-      "date": "2026-09-23",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 40,
-      "y": 3
-    },
-    {
-      "date": "2026-09-24",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 40,
-      "y": 4
-    },
-    {
-      "date": "2026-09-25",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 40,
-      "y": 5
-    },
-    {
-      "date": "2026-09-26",
-      "count": 15,
-      "level": 4,
-      "type": "very-high",
-      "x": 40,
-      "y": 6
-    },
-    {
-      "date": "2026-09-27",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 41,
-      "y": 0
-    },
-    {
-      "date": "2026-09-28",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 41,
-      "y": 1
-    },
-    {
-      "date": "2026-09-29",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 41,
-      "y": 2
-    },
-    {
-      "date": "2026-09-30",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 41,
-      "y": 3
-    },
-    {
-      "date": "2026-10-01",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 41,
-      "y": 4
-    },
-    {
-      "date": "2026-10-02",
-      "count": 15,
-      "level": 4,
-      "type": "very-high",
-      "x": 41,
-      "y": 5
-    },
-    {
-      "date": "2026-10-03",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 41,
-      "y": 6
-    },
-    {
-      "date": "2026-10-04",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 42,
-      "y": 0
-    },
-    {
-      "date": "2026-10-05",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 42,
-      "y": 1
-    },
-    {
-      "date": "2026-10-06",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 42,
-      "y": 2
-    },
-    {
-      "date": "2026-10-07",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 42,
-      "y": 3
-    },
-    {
-      "date": "2026-10-08",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 42,
-      "y": 4
-    },
-    {
-      "date": "2026-10-09",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 42,
-      "y": 5
-    },
-    {
-      "date": "2026-10-10",
-      "count": 7,
-      "level": 3,
-      "type": "high",
-      "x": 42,
-      "y": 6
-    },
-    {
-      "date": "2026-10-11",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 43,
-      "y": 0
-    },
-    {
-      "date": "2026-10-12",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 43,
-      "y": 1
-    },
-    {
-      "date": "2026-10-13",
-      "count": 7,
-      "level": 3,
-      "type": "high",
-      "x": 43,
-      "y": 2
-    },
-    {
-      "date": "2026-10-14",
-      "count": 10,
-      "level": 4,
-      "type": "very-high",
-      "x": 43,
-      "y": 3
-    },
-    {
-      "date": "2026-10-15",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 43,
-      "y": 4
-    },
-    {
-      "date": "2026-10-16",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 43,
-      "y": 5
-    },
-    {
-      "date": "2026-10-17",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 43,
-      "y": 6
-    },
-    {
-      "date": "2026-10-18",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 44,
-      "y": 0
-    },
-    {
-      "date": "2026-10-19",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 44,
-      "y": 1
-    },
-    {
-      "date": "2026-10-20",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 44,
-      "y": 2
-    },
-    {
-      "date": "2026-10-21",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 44,
-      "y": 3
-    },
-    {
-      "date": "2026-10-22",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 44,
-      "y": 4
-    },
-    {
-      "date": "2026-10-23",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 44,
-      "y": 5
-    },
-    {
-      "date": "2026-10-24",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 44,
-      "y": 6
-    },
-    {
-      "date": "2026-10-25",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 45,
-      "y": 0
-    },
-    {
-      "date": "2026-10-26",
-      "count": 15,
-      "level": 4,
-      "type": "very-high",
-      "x": 45,
-      "y": 1
-    },
-    {
-      "date": "2026-10-27",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 45,
-      "y": 2
-    },
-    {
-      "date": "2026-10-28",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 45,
-      "y": 3
-    },
-    {
-      "date": "2026-10-29",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 45,
-      "y": 4
-    },
-    {
-      "date": "2026-10-30",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 45,
-      "y": 5
-    },
-    {
-      "date": "2026-10-31",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 45,
-      "y": 6
-    },
-    {
-      "date": "2026-11-01",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 46,
-      "y": 0
-    },
-    {
-      "date": "2026-11-02",
-      "count": 13,
-      "level": 4,
-      "type": "very-high",
-      "x": 46,
-      "y": 1
-    },
-    {
-      "date": "2026-11-03",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 46,
-      "y": 2
-    },
-    {
-      "date": "2026-11-04",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 46,
-      "y": 3
-    },
-    {
-      "date": "2026-11-05",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 46,
-      "y": 4
-    },
-    {
-      "date": "2026-11-06",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 46,
-      "y": 5
-    },
-    {
-      "date": "2026-11-07",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 46,
-      "y": 6
-    },
-    {
-      "date": "2026-11-08",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 47,
-      "y": 0
-    },
-    {
-      "date": "2026-11-09",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 47,
-      "y": 1
-    },
-    {
-      "date": "2026-11-10",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 47,
-      "y": 2
-    },
-    {
-      "date": "2026-11-11",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 47,
-      "y": 3
-    },
-    {
-      "date": "2026-11-12",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 47,
-      "y": 4
-    },
-    {
-      "date": "2026-11-13",
-      "count": 6,
-      "level": 3,
-      "type": "high",
-      "x": 47,
-      "y": 5
-    },
-    {
-      "date": "2026-11-14",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 47,
-      "y": 6
-    },
-    {
-      "date": "2026-11-15",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 48,
-      "y": 0
-    },
-    {
-      "date": "2026-11-16",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 48,
-      "y": 1
-    },
-    {
-      "date": "2026-11-17",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 48,
-      "y": 2
-    },
-    {
-      "date": "2026-11-18",
-      "count": 8,
-      "level": 3,
-      "type": "high",
-      "x": 48,
-      "y": 3
-    },
-    {
-      "date": "2026-11-19",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 48,
-      "y": 4
-    },
-    {
-      "date": "2026-11-20",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 48,
-      "y": 5
-    },
-    {
-      "date": "2026-11-21",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 48,
-      "y": 6
-    },
-    {
-      "date": "2026-11-22",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 49,
-      "y": 0
-    },
-    {
-      "date": "2026-11-23",
-      "count": 4,
-      "level": 2,
-      "type": "medium",
-      "x": 49,
-      "y": 1
-    },
-    {
-      "date": "2026-11-24",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 49,
-      "y": 2
-    },
-    {
-      "date": "2026-11-25",
-      "count": 5,
-      "level": 2,
-      "type": "medium",
-      "x": 49,
-      "y": 3
-    },
-    {
-      "date": "2026-11-26",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 49,
-      "y": 4
-    },
-    {
-      "date": "2026-11-27",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 49,
-      "y": 5
-    },
-    {
-      "date": "2026-11-28",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 49,
-      "y": 6
-    },
-    {
-      "date": "2026-11-29",
-      "count": 3,
-      "level": 2,
-      "type": "medium",
-      "x": 50,
-      "y": 0
-    },
-    {
-      "date": "2026-11-30",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 50,
-      "y": 1
-    },
-    {
-      "date": "2026-12-01",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 50,
-      "y": 2
-    },
-    {
-      "date": "2026-12-02",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 50,
-      "y": 3
-    },
-    {
-      "date": "2026-12-03",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 50,
-      "y": 4
-    },
-    {
-      "date": "2026-12-04",
-      "count": 1,
-      "level": 1,
-      "type": "low",
-      "x": 50,
-      "y": 5
-    },
-    {
-      "date": "2026-12-05",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 50,
-      "y": 6
-    },
-    {
-      "date": "2026-12-06",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 51,
-      "y": 0
-    },
-    {
-      "date": "2026-12-07",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 51,
-      "y": 1
-    },
-    {
-      "date": "2026-12-08",
-      "count": 15,
-      "level": 4,
-      "type": "very-high",
-      "x": 51,
-      "y": 2
-    },
-    {
-      "date": "2026-12-09",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 51,
-      "y": 3
-    },
-    {
-      "date": "2026-12-10",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 51,
-      "y": 4
-    },
-    {
-      "date": "2026-12-11",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 51,
-      "y": 5
-    },
-    {
-      "date": "2026-12-12",
-      "count": 9,
-      "level": 3,
-      "type": "high",
-      "x": 51,
-      "y": 6
-    },
-    {
-      "date": "2026-12-13",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 52,
-      "y": 0
-    },
-    {
-      "date": "2026-12-14",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 52,
-      "y": 1
-    },
-    {
-      "date": "2026-12-15",
-      "count": 0,
-      "level": 0,
-      "type": "inactive",
-      "x": 52,
-      "y": 2
-    },
-    {
-      "date": "2026-12-16",
-      "count": 7,
-      "level": 3,
-      "type": "high",
-      "x": 52,
-      "y": 3
-    },
-    {
-      "date": "2026-12-17",
-      "count": 2,
-      "level": 1,
-      "type": "low",
-      "x": 52,
-      "y": 4
-    },
-    {
-      "date": "2026-12-18",
-      "count": 12,
-      "level": 4,
-      "type": "very-high",
-      "x": 52,
-      "y": 5
     }
   ],
   "appliedInLastRun": {
-    "commitsCreated": 1335,
-    "activeDaysApplied": 276,
-    "inactiveDaysSkipped": 94,
+    "commitsCreated": 179,
+    "activeDaysApplied": 59,
+    "inactiveDaysSkipped": 27,
     "skippedExistingDays": 0,
-    "mode": "fill",
-    "appliedAt": "2026-12-18T08:45:56.085Z"
+    "mode": "append",
+    "appliedAt": "2026-12-18T08:48:41.560Z"
   },
   "processedDates": [
     "2025-12-14",
