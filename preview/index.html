@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Contribution Calendar Simulator (Preview Only)</title>
+  <style>
+    :root {
+      --bg-page: #f6f8fa;
+      --bg-card: #ffffff;
+      --bg-banner: #fff8c5;
+      --border-banner: #d4a72c66;
+      --text-banner: #633c01;
+      --text-primary: #1f2328;
+      --text-secondary: #656d76;
+      --border-color: #d0d7de;
+      --cell-border: rgba(27, 31, 35, 0.06);
+      --tooltip-bg: #24292f;
+      --tooltip-text: #ffffff;
+      --btn-bg: #f6f8fa;
+      --btn-hover: #eaeef2;
+      --accent: #0969da;
+      --level-0: #ebedf0;
+      --level-1: #9be9a8;
+      --level-2: #40c463;
+      --level-3: #30a14e;
+      --level-4: #216e39;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0d1117;
+      --bg-card: #161b22;
+      --bg-banner: #bb800926;
+      --border-banner: #bb800966;
+      --text-banner: #e3b341;
+      --text-primary: #e6edf3;
+      --text-secondary: #8d96a0;
+      --border-color: #30363d;
+      --cell-border: rgba(255, 255, 255, 0.05);
+      --tooltip-bg: #6e7681;
+      --tooltip-text: #ffffff;
+      --btn-bg: #21262d;
+      --btn-hover: #30363d;
+      --accent: #2f81f7;
+      --level-0: #161b22;
+      --level-1: #0e4429;
+      --level-2: #006d32;
+      --level-3: #26a641;
+      --level-4: #39d353;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .sim-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      background-color: var(--bg-banner);
+      border: 1px solid var(--border-banner);
+      color: var(--text-banner);
+      font-size: 13px;
+    }
+
+    .sim-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: #d4a72c33;
+      border: 1px solid var(--border-banner);
+      white-space: nowrap;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background-color: var(--btn-bg);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .graph-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .graph-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .seed-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .graph-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .calendar-wrapper {
+      display: inline-grid;
+      grid-template-columns: 34px auto;
+      grid-template-rows: 20px auto;
+      column-gap: 6px;
+      row-gap: 4px;
+      user-select: none;
+    }
+
+    .month-labels {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 11px;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      align-items: end;
+    }
+
+    .month-label {
+      white-space: nowrap;
+      overflow: visible;
+    }
+
+    .weekday-labels {
+      grid-column: 1;
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: repeat(7, 11px);
+      gap: 3px;
+      font-size: 10px;
+      color: var(--text-secondary);
+      align-items: center;
+      text-align: right;
+      padding-right: 4px;
+    }
+
+    .weekday-label.minor {
+      opacity: 0.55;
+    }
+
+    .calendar-grid {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: repeat(7, 11px);
+      grid-auto-columns: 11px;
+      gap: 3px;
+    }
+
+    .day-cell {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      outline: 1px solid var(--cell-border);
+      outline-offset: -1px;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .day-cell:hover {
+      transform: scale(1.22);
+      outline: 1px solid var(--text-primary);
+      z-index: 2;
+    }
+
+    .day-cell.dimmed {
+      opacity: 0.18;
+    }
+
+    .day-cell[data-level="0"] { background-color: var(--level-0); }
+    .day-cell[data-level="1"] { background-color: var(--level-1); }
+    .day-cell[data-level="2"] { background-color: var(--level-2); }
+    .day-cell[data-level="3"] { background-color: var(--level-3); }
+    .day-cell[data-level="4"] { background-color: var(--level-4); }
+
+    .graph-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-box {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      outline: 1px solid var(--cell-border);
+      outline-offset: -1px;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .legend-box.active {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .legend-box[data-level="0"] { background-color: var(--level-0); }
+    .legend-box[data-level="1"] { background-color: var(--level-1); }
+    .legend-box[data-level="2"] { background-color: var(--level-2); }
+    .legend-box[data-level="3"] { background-color: var(--level-3); }
+    .legend-box[data-level="4"] { background-color: var(--level-4); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .distribution-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .distribution-table th,
+    .distribution-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .distribution-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .distribution-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .swatch-inline {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      vertical-align: -2px;
+      margin-right: 6px;
+      outline: 1px solid var(--cell-border);
+      outline-offset: -1px;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background-color: var(--tooltip-bg);
+      color: var(--tooltip-text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translate(-50%, -100%);
+      transition: opacity 0.08s ease;
+      z-index: 100;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+    }
+
+    .error-state {
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #cf222e66;
+      background: #ffebe9;
+      color: #82071e;
+      font-size: 13px;
+    }
+
+    html[data-theme="dark"] .error-state {
+      background: #ff818226;
+      color: #ffaba8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="sim-banner" role="note">
+      <span class="sim-badge">Simulated Preview</span>
+      <div>
+        <strong>Visualization Only:</strong> All counts and activity levels below are randomly generated from
+        <code>data/contributions.json</code>. This simulator never creates artificial Git commits or alters repository history.
+      </div>
+    </div>
+
+    <div class="header">
+      <div>
+        <h1>Contribution Calendar Preview</h1>
+        <p class="subtitle">Weighted random activity pattern mapped to GitHub X/Y calendar coordinates</p>
+      </div>
+      <div class="controls">
+        <button id="reloadBtn" class="btn" type="button">Reload Data</button>
+        <label class="btn file-label" title="Load a local contributions.json file">
+          Load JSON
+          <input id="fileInput" type="file" accept=".json,application/json" />
+        </label>
+        <button id="themeBtn" class="btn" type="button">Dark Theme</button>
+      </div>
+    </div>
+
+    <div id="statusMessage"></div>
+
+    <div id="statsGrid" class="stats-grid" hidden></div>
+
+    <div id="graphCard" class="card" hidden>
+      <div class="graph-header">
+        <h2 id="graphTitle" class="graph-title"></h2>
+        <span id="seedInfo" class="seed-pill"></span>
+      </div>
+
+      <div class="graph-scroll">
+        <div class="calendar-wrapper">
+          <div id="monthLabels" class="month-labels"></div>
+          <div id="weekdayLabels" class="weekday-labels"></div>
+          <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="Simulated contribution calendar"></div>
+        </div>
+      </div>
+
+      <div class="graph-footer">
+        <span id="gridMeta"></span>
+        <div class="legend" aria-label="Contribution intensity legend">
+          <span>Less</span>
+          <button class="legend-box" data-level="0" title="Filter level 0 (inactive)" type="button"></button>
+          <button class="legend-box" data-level="1" title="Filter level 1 (low: 1-2)" type="button"></button>
+          <button class="legend-box" data-level="2" title="Filter level 2 (medium: 3-5)" type="button"></button>
+          <button class="legend-box" data-level="3" title="Filter level 3 (high: 6-9)" type="button"></button>
+          <button class="legend-box" data-level="4" title="Filter level 4 (very high: 10-12)" type="button"></button>
+          <span>More</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="distributionCard" class="card" hidden>
+      <h2 class="graph-title" style="margin-bottom: 10px;">Simulated Distribution Breakdown</h2>
+      <table class="distribution-table">
+        <thead>
+          <tr>
+            <th>Activity Tier</th>
+            <th>Simulated Range</th>
+            <th>Days</th>
+            <th>Actual Share</th>
+            <th>Configured Target</th>
+          </tr>
+        </thead>
+        <tbody id="distributionBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="tooltip"></div>
+
+  <script>
+    const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const TIER_ORDER = ['inactive', 'low', 'medium', 'high', 'very-high'];
+
+    const els = {
+      statusMessage: document.getElementById('statusMessage'),
+      statsGrid: document.getElementById('statsGrid'),
+      graphCard: document.getElementById('graphCard'),
+      graphTitle: document.getElementById('graphTitle'),
+      seedInfo: document.getElementById('seedInfo'),
+      monthLabels: document.getElementById('monthLabels'),
+      weekdayLabels: document.getElementById('weekdayLabels'),
+      calendarGrid: document.getElementById('calendarGrid'),
+      gridMeta: document.getElementById('gridMeta'),
+      distributionCard: document.getElementById('distributionCard'),
+      distributionBody: document.getElementById('distributionBody'),
+      tooltip: document.getElementById('tooltip'),
+      themeBtn: document.getElementById('themeBtn'),
+      reloadBtn: document.getElementById('reloadBtn'),
+      fileInput: document.getElementById('fileInput'),
+    };
+
+    let activeLevelFilter = null;
+    let currentDataset = null;
+
+    function formatUtcDate(isoDate) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+    }
+
+    function applyPaletteVars(levels) {
+      if (!levels) return;
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      for (const tier of TIER_ORDER) {
+        const meta = levels[tier];
+        if (!meta) continue;
+        const hex = isDark ? (meta.darkColor || meta.color) : meta.color;
+        if (hex) {
+          document.documentElement.style.setProperty(`--level-${meta.level}`, hex);
+        }
+      }
+    }
+
+    function renderStats(data) {
+      const leapLabel = data.isLeapYear ? ' (Leap Year)' : '';
+      const cards = [
+        { label: 'Simulated Total', value: data.summary.totalContributions.toLocaleString() },
+        { label: `Calendar Days (${data.year}${leapLabel})`, value: `${data.calendar.totalDays} days` },
+        { label: 'Active / Inactive Days', value: `${data.summary.activeDays} / ${data.summary.inactiveDays}` },
+        { label: 'Longest Active Streak', value: `${data.summary.longestActiveStreak} days` },
+        { label: 'Longest Inactive Gap', value: `${data.summary.longestInactiveStreak} days` },
+      ];
+
+      els.statsGrid.innerHTML = '';
+      for (const item of cards) {
+        const box = document.createElement('div');
+        box.className = 'stat-box';
+        box.innerHTML = `<div class="stat-label"></div><div class="stat-value"></div>`;
+        box.querySelector('.stat-label').textContent = item.label;
+        box.querySelector('.stat-value').textContent = item.value;
+        els.statsGrid.appendChild(box);
+      }
+      els.statsGrid.hidden = false;
+    }
+
+    function renderCalendar(data) {
+      const totalWeeks = data.calendar.totalWeeks;
+      els.graphTitle.textContent = `${data.summary.totalContributions.toLocaleString()} simulated contributions in ${data.year}`;
+      els.seedInfo.textContent = `Seed: "${data.seed}"`;
+      els.gridMeta.textContent =
+        `Grid: ${totalWeeks} week columns (X) × 7 weekday rows (Y) · Starts ${WEEKDAYS[data.calendar.startWeekday]}`;
+
+      // Render month headers aligned to week column X
+      els.monthLabels.innerHTML = '';
+      els.monthLabels.style.gridTemplateColumns = `repeat(${totalWeeks}, 11px)`;
+      for (const m of data.calendar.monthLabels) {
+        const span = document.createElement('span');
+        span.className = 'month-label';
+        span.style.gridColumn = String(m.x + 1);
+        span.textContent = m.label;
+        els.monthLabels.appendChild(span);
+      }
+
+      // Render weekday row headers
+      els.weekdayLabels.innerHTML = '';
+      WEEKDAYS.forEach((name, idx) => {
+        const span = document.createElement('span');
+        span.className = idx === 1 || idx === 3 || idx === 5 ? 'weekday-label' : 'weekday-label minor';
+        span.textContent = name;
+        els.weekdayLabels.appendChild(span);
+      });
+
+      // Render cells using exact (x, y) coordinates
+      els.calendarGrid.innerHTML = '';
+      els.calendarGrid.style.gridTemplateColumns = `repeat(${totalWeeks}, 11px)`;
+
+      const fragment = document.createDocumentFragment();
+      for (const item of data.contributions) {
+        const cell = document.createElement('div');
+        cell.className = 'day-cell';
+        cell.dataset.level = String(item.level);
+        cell.dataset.date = item.date;
+        cell.dataset.count = String(item.count);
+        cell.dataset.type = item.type;
+        cell.dataset.x = String(item.x);
+        cell.dataset.y = String(item.y);
+        cell.style.gridColumn = String(item.x + 1);
+        cell.style.gridRow = String(item.y + 1);
+        cell.setAttribute(
+          'aria-label',
+          `${item.count} simulated contributions on ${item.date} (${item.type})`,
+        );
+
+        if (activeLevelFilter !== null && item.level !== activeLevelFilter) {
+          cell.classList.add('dimmed');
+        }
+
+        fragment.appendChild(cell);
+      }
+      els.calendarGrid.appendChild(fragment);
+      els.graphCard.hidden = false;
+    }
+
+    function renderDistribution(data) {
+      els.distributionBody.innerHTML = '';
+      for (const tier of TIER_ORDER) {
+        const levelMeta = data.levels[tier];
+        const dist = data.summary.distribution[tier];
+        const targetProb = data.probabilities?.[tier];
+        if (!levelMeta || !dist) continue;
+
+        const rangeText =
+          levelMeta.minCount === levelMeta.maxCount
+            ? `${levelMeta.minCount}`
+            : `${levelMeta.minCount}–${levelMeta.maxCount}`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="swatch-inline" style="background-color: var(--level-${levelMeta.level});"></span><span class="tier-name"></span></td>
+          <td class="tier-range"></td>
+          <td class="tier-days"></td>
+          <td class="tier-actual"></td>
+          <td class="tier-target"></td>
+        `;
+        tr.querySelector('.tier-name').textContent = `${levelMeta.label} (Level ${levelMeta.level})`;
+        tr.querySelector('.tier-range').textContent = `${rangeText} simulated`;
+        tr.querySelector('.tier-days').textContent = `${dist.days}`;
+        tr.querySelector('.tier-actual').textContent = `${dist.percentage.toFixed(2)}%`;
+        tr.querySelector('.tier-target').textContent =
+          typeof targetProb === 'number' ? `${(targetProb * 100).toFixed(1)}%` : '—';
+        els.distributionBody.appendChild(tr);
+      }
+      els.distributionCard.hidden = false;
+    }
+
+    function renderDataset(data) {
+      currentDataset = data;
+      els.statusMessage.innerHTML = '';
+      applyPaletteVars(data.levels);
+      renderStats(data);
+      renderCalendar(data);
+      renderDistribution(data);
+    }
+
+    function showError(message) {
+      els.statsGrid.hidden = true;
+      els.graphCard.hidden = true;
+      els.distributionCard.hidden = true;
+      els.statusMessage.innerHTML = `<div class="error-state"></div>`;
+      els.statusMessage.querySelector('.error-state').textContent = message;
+    }
+
+    async function loadFromServer() {
+      const candidateUrls = ['/data/contributions.json', '../data/contributions.json'];
+      let lastError = null;
+
+      for (const url of candidateUrls) {
+        try {
+          const response = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status} from ${url}`);
+          }
+          const json = await response.json();
+          renderDataset(json);
+          return;
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      const hint =
+        window.location.protocol === 'file:'
+          ? 'Browser security blocks fetch() on file:// URLs. Run "npm run preview" to serve the calendar locally, or click "Load JSON" above and select data/contributions.json.'
+          : `Could not load simulated contribution data (${lastError?.message || 'unknown error'}). Run "npm run generate" first.`;
+      showError(hint);
+    }
+
+    // Event delegation for fast tooltips across 365/366 cells
+    els.calendarGrid.addEventListener('mouseover', (event) => {
+      const cell = event.target.closest('.day-cell');
+      if (!cell) return;
+
+      const count = Number(cell.dataset.count);
+      const countText =
+        count === 0
+          ? 'No simulated contributions'
+          : `${count} simulated contribution${count === 1 ? '' : 's'}`;
+
+      const rect = cell.getBoundingClientRect();
+      els.tooltip.innerHTML = `
+        <strong>${countText}</strong> on ${formatUtcDate(cell.dataset.date)}<br/>
+        <span style="opacity:0.8">Tier: ${cell.dataset.type} · Cell (X:${cell.dataset.x}, Y:${cell.dataset.y})</span>
+      `;
+      els.tooltip.style.left = `${rect.left + rect.width / 2}px`;
+      els.tooltip.style.top = `${rect.top - 8}px`;
+      els.tooltip.classList.add('visible');
+    });
+
+    els.calendarGrid.addEventListener('mouseout', (event) => {
+      if (event.target.closest('.day-cell')) {
+        els.tooltip.classList.remove('visible');
+      }
+    });
+
+    // Legend level filtering
+    document.querySelectorAll('.legend-box').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lvl = Number(btn.dataset.level);
+        activeLevelFilter = activeLevelFilter === lvl ? null : lvl;
+
+        document.querySelectorAll('.legend-box').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.level) === activeLevelFilter);
+        });
+
+        document.querySelectorAll('.day-cell').forEach((cell) => {
+          const matches = activeLevelFilter === null || Number(cell.dataset.level) === activeLevelFilter;
+          cell.classList.toggle('dimmed', !matches);
+        });
+      });
+    });
+
+    els.themeBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      els.themeBtn.textContent = next === 'dark' ? 'Light Theme' : 'Dark Theme';
+      if (currentDataset) {
+        applyPaletteVars(currentDataset.levels);
+      }
+    });
+
+    els.reloadBtn.addEventListener('click', () => {
+      loadFromServer();
+    });
+
+    els.fileInput.addEventListener('change', async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        renderDataset(JSON.parse(text));
+      } catch (err) {
+        showError(`Invalid JSON file: ${err.message}`);
+      }
+    });
+
+    loadFromServer();
+  </script>
+</body>
+</html>

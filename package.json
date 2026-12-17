@@ -1,0 +1,30 @@
+{
+  "name": "status",
+  "version": "1.0.0",
+  "description": "Randomized GitHub contribution calendar simulator (preview only) and genuine Git repository activity manager.",
+  "type": "module",
+  "main": "src/generator.js",
+  "scripts": {
+    "generate": "node scripts/generate.js",
+    "preview": "node scripts/preview.js",
+    "status": "node scripts/status.js",
+    "commit": "node scripts/commit.js",
+    "test": "node tests/verify.js"
+  },
+  "keywords": [
+    "github",
+    "contribution-graph",
+    "calendar-simulator",
+    "moment",
+    "simple-git",
+    "esm"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "moment": "^2.30.1",
+    "simple-git": "^3.27.0"
+  }
+}
