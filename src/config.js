@@ -1,8 +1,7 @@
+import crypto from 'node:crypto';
+
 /**
- * Central configuration for the GitHub contribution calendar simulator.
- *
- * IMPORTANT: Values produced from these settings are for simulated preview
- * visualization only and are never written as fabricated Git commits.
+ * Central configuration for the randomized GitHub contribution graph generator.
  */
 
 export const ACTIVITY_TYPES = Object.freeze([
@@ -14,44 +13,49 @@ export const ACTIVITY_TYPES = Object.freeze([
 ]);
 
 export const DEFAULT_CONFIG = {
-  // Seed used by the deterministic PRNG. Change this value (or pass --seed)
-  // to generate a completely different, reproducible calendar pattern.
-  seed: 'github-status-2026',
+  // When null/omitted, a fresh cryptographically random seed is chosen on every run.
+  // Pass --seed <value> for a deterministic, reproducible pattern.
+  seed: null,
 
-  // Target calendar year to simulate (supports 365-day and leap 366-day years).
-  year: 2026,
+  // Default rolling window matches GitHub's profile graph (52 full weeks back from
+  // the current week's Sunday through today, ~365-371 days).
+  rollingWeeks: 52,
 
-  // Probability (0..1) of a day having zero simulated contributions.
-  inactiveProbability: 0.30,
+  // Optional calendar year override (e.g., 2026) when explicitly requested.
+  year: null,
 
-  // Target probabilities (0..1) for active tiers.
-  // Together with inactiveProbability these default to 1.00 (100%).
+  // Whether to allow commits dated after today (disabled by default because
+  // GitHub does not display future-dated commits on the contribution graph).
+  allowFuture: false,
+
+  // Probability (0..1) of skipping a day completely (0 commits, blank square).
+  inactiveProbability: 0.25,
+
+  // Target probabilities (0..1) for active green intensity tiers.
+  // Together with inactiveProbability these sum to 1.00 (100%).
   activityProbabilities: {
-    low: 0.30,
-    medium: 0.22,
-    high: 0.14,
-    'very-high': 0.04,
+    low: 0.25,
+    medium: 0.24,
+    high: 0.16,
+    'very-high': 0.10,
   },
 
-  // Controls organic clustering and multi-day inactive gaps while keeping the
-  // overall year distribution aligned with the configured target probabilities.
+  // Light organic variation so occasional short streaks and multi-day gaps occur
+  // naturally while keeping the graph looking completely randomized.
   patternDynamics: {
-    // Portion of inactive days grouped into multi-day zero-activity periods.
-    inactivePeriodShare: 0.35,
-    inactivePeriodLength: { min: 2, max: 5 },
-
-    // Portion of medium and high activity grouped into occasional clusters.
-    mediumClusterShare: 0.32,
-    highClusterShare: 0.32,
-    clusterLength: { min: 2, max: 4 },
+    inactivePeriodShare: 0.18,
+    inactivePeriodLength: { min: 2, max: 3 },
+    mediumClusterShare: 0.15,
+    highClusterShare: 0.15,
+    clusterLength: { min: 2, max: 3 },
   },
 
-  // Simulation count bounds, intensity level (0-4), and GitHub color palette.
+  // Commit count bounds, intensity levels (0-4), and GitHub light/dark palette.
   levels: {
     inactive: {
       level: 0,
       type: 'inactive',
-      label: 'Inactive',
+      label: 'Inactive (Skipped)',
       minCount: 0,
       maxCount: 0,
       color: '#ebedf0',
@@ -89,15 +93,19 @@ export const DEFAULT_CONFIG = {
       type: 'very-high',
       label: 'Very high',
       minCount: 10,
-      maxCount: 12,
+      maxCount: 15,
       color: '#216e39',
       darkColor: '#39d353',
     },
   },
 
+  // Tag appended to generated commit messages so fill mode can identify them.
+  commitTag: '[status-gen]',
+
   // Output and preview paths relative to the repository root.
   paths: {
     dataFile: 'data/contributions.json',
+    heartbeatFile: 'data/heartbeat.txt',
     previewDir: 'preview',
   },
 
@@ -109,6 +117,15 @@ export const DEFAULT_CONFIG = {
 };
 
 /**
+ * Generates a fresh random seed string for non-deterministic runs.
+ *
+ * @returns {string}
+ */
+export function generateRandomSeed() {
+  return `rand-${crypto.randomBytes(6).toString('hex')}`;
+}
+
+/**
  * Merges user overrides with DEFAULT_CONFIG, validates fields, and normalizes
  * activity probabilities so they sum cleanly to 1.0.
  *
@@ -116,15 +133,35 @@ export const DEFAULT_CONFIG = {
  * @returns {object} Normalized configuration object.
  */
 export function buildConfig(overrides = {}) {
-  const year = overrides.year !== undefined ? Number(overrides.year) : DEFAULT_CONFIG.year;
-  if (!Number.isInteger(year) || year < 1970 || year > 2100) {
-    throw new RangeError(`Invalid calendar year "${overrides.year}". Expected an integer between 1970 and 2100.`);
+  let year = null;
+  if (overrides.year !== undefined && overrides.year !== null) {
+    year = Number(overrides.year);
+    if (!Number.isInteger(year) || year < 1970 || year > 2100) {
+      throw new RangeError(
+        `Invalid calendar year "${overrides.year}". Expected an integer between 1970 and 2100.`,
+      );
+    }
   }
 
-  const seed =
-    overrides.seed !== undefined && overrides.seed !== null && String(overrides.seed).length > 0
-      ? String(overrides.seed)
-      : DEFAULT_CONFIG.seed;
+  let days = null;
+  if (overrides.days !== undefined && overrides.days !== null) {
+    days = Number(overrides.days);
+    if (!Number.isInteger(days) || days < 1 || days > 3660) {
+      throw new RangeError(
+        `Invalid days "${overrides.days}". Expected an integer between 1 and 3660.`,
+      );
+    }
+  }
+
+  const rollingWeeks =
+    overrides.rollingWeeks !== undefined ? Number(overrides.rollingWeeks) : DEFAULT_CONFIG.rollingWeeks;
+  if (!Number.isInteger(rollingWeeks) || rollingWeeks < 1 || rollingWeeks > 260) {
+    throw new RangeError(`Invalid rollingWeeks "${overrides.rollingWeeks}".`);
+  }
+
+  const hasExplicitSeed =
+    overrides.seed !== undefined && overrides.seed !== null && String(overrides.seed).length > 0;
+  const seed = hasExplicitSeed ? String(overrides.seed) : generateRandomSeed();
 
   const inactiveProb =
     overrides.inactiveProbability !== undefined
@@ -161,7 +198,6 @@ export function buildConfig(overrides = {}) {
     normalizedProbabilities[type] = rawWeights[type] / totalWeight;
   }
 
-  // Deep-clone level metadata and validate min/max count ranges.
   const levels = {};
   for (const type of ACTIVITY_TYPES) {
     const mergedLevel = {
@@ -185,7 +221,13 @@ export function buildConfig(overrides = {}) {
 
   return {
     seed,
+    seedIsRandom: !hasExplicitSeed,
+    rollingWeeks,
     year,
+    days,
+    startDate: overrides.startDate || null,
+    endDate: overrides.endDate || null,
+    allowFuture: Boolean(overrides.allowFuture),
     inactiveProbability: normalizedProbabilities.inactive,
     activityProbabilities: {
       low: normalizedProbabilities.low,
@@ -207,6 +249,7 @@ export function buildConfig(overrides = {}) {
       },
     },
     levels,
+    commitTag: overrides.commitTag || DEFAULT_CONFIG.commitTag,
     paths: {
       ...DEFAULT_CONFIG.paths,
       ...(overrides.paths || {}),

@@ -1,6 +1,12 @@
+import fs from 'node:fs/promises';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import moment from 'moment';
 import simpleGit from 'simple-git';
+import { buildConfig } from './config.js';
+import { createSeededRng, generateCommitTimestampsForDay } from './randomizer.js';
+import { getTodayUtcDate } from './calendar.js';
+import { summarizeContributions } from './generator.js';
 
 /**
  * Creates a configured simple-git instance scoped to `repoPath`.
@@ -18,11 +24,48 @@ function createGitClient(repoPath = process.cwd()) {
 }
 
 /**
- * Reads a git config value safely (local or global), returning null if unset.
+ * Runs a raw git command and captures stdout/stderr.
  *
- * @param {import('simple-git').SimpleGit} git
- * @param {string} key
- * @returns {Promise<string|null>}
+ * @param {string[]} args
+ * @param {object} options
+ * @param {string} options.cwd
+ * @param {Buffer|string} [options.input]
+ * @param {Record<string, string>} [options.env]
+ * @returns {Promise<{ code: number, stdout: string, stderr: string }>}
+ */
+function runGitProcess(args, { cwd, input, env } = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('git', args, {
+      cwd,
+      env: env ? { ...process.env, ...env } : process.env,
+      stdio: ['pipe', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
+
+    const stdoutChunks = [];
+    const stderrChunks = [];
+
+    child.stdout.on('data', (chunk) => stdoutChunks.push(chunk));
+    child.stderr.on('data', (chunk) => stderrChunks.push(chunk));
+    child.on('error', reject);
+    child.on('close', (code) => {
+      resolve({
+        code: code ?? 1,
+        stdout: Buffer.concat(stdoutChunks).toString('utf8'),
+        stderr: Buffer.concat(stderrChunks).toString('utf8'),
+      });
+    });
+
+    if (input !== undefined && input !== null) {
+      child.stdin.end(input);
+    } else {
+      child.stdin.end();
+    }
+  });
+}
+
+/**
+ * Reads a git config value safely (local or global), returning null if unset.
  */
 async function readGitConfigValue(git, key) {
   try {
@@ -94,6 +137,11 @@ export async function getRepoStatus(repoPath = process.cwd()) {
 
   let hasCommits = false;
   let latestCommit = null;
+  let isDetachedHead = false;
+
+  const symRef = await runGitProcess(['symbolic-ref', '-q', 'HEAD'], { cwd: resolvedPath });
+  isDetachedHead = symRef.code !== 0;
+
   try {
     const log = await git.log({ maxCount: 1 });
     if (log.latest) {
@@ -107,15 +155,36 @@ export async function getRepoStatus(repoPath = process.cwd()) {
       };
     }
   } catch {
-    // Unborn HEAD (fresh `git init` with zero commits) throws on `git log`.
     hasCommits = false;
+  }
+
+  let gitDir = path.join(rootDir, '.git');
+  try {
+    const rawGitDir = (await git.revparse(['--git-dir'])).trim();
+    gitDir = path.resolve(resolvedPath, rawGitDir);
+  } catch {
+    // Keep default fallback.
+  }
+
+  let inProgressOp = false;
+  for (const sentinel of ['MERGE_HEAD', 'REBASE_HEAD', 'CHERRY_PICK_HEAD', 'rebase-merge', 'rebase-apply']) {
+    try {
+      await fs.access(path.join(gitDir, sentinel));
+      inProgressOp = true;
+      break;
+    } catch {
+      // Sentinel absent.
+    }
   }
 
   return {
     isRepo: true,
     repoPath: resolvedPath,
     rootDir,
+    gitDir,
     branch: status.current || 'HEAD (unborn)',
+    isDetachedHead,
+    inProgressOp,
     tracking: status.tracking || null,
     hasCommits,
     latestCommit,
@@ -140,18 +209,417 @@ export async function getRepoStatus(repoPath = process.cwd()) {
 }
 
 /**
- * Stages and commits genuine working-tree changes using the current real system date.
- * Never fabricates historical dates, empty commits, or artificial activity.
+ * Reads commit history to identify existing commits and dates already populated by status-gen.
+ *
+ * @param {string} [repoPath]
+ * @param {string} [commitTag='[status-gen]']
+ */
+export async function getGeneratedRepoHistory(repoPath = process.cwd(), commitTag = '[status-gen]') {
+  const resolvedPath = path.resolve(repoPath);
+  const res = await runGitProcess(['log', '--format=%aI%x09%s'], { cwd: resolvedPath });
+
+  if (res.code !== 0) {
+    return {
+      totalCommits: 0,
+      generatedCommits: 0,
+      generatedDates: new Set(),
+      dateCommitCounts: new Map(),
+      firstGeneratedDate: null,
+      lastGeneratedDate: null,
+    };
+  }
+
+  const lines = res.stdout.split(/\r?\n/).filter(Boolean);
+  const generatedDates = new Set();
+  const dateCommitCounts = new Map();
+  let generatedCommits = 0;
+
+  for (const line of lines) {
+    const tabIdx = line.indexOf('\t');
+    if (tabIdx === -1) continue;
+    const authorIso = line.slice(0, tabIdx).trim();
+    const subject = line.slice(tabIdx + 1).trim();
+
+    if (subject.includes(commitTag)) {
+      generatedCommits += 1;
+      const dateMatch = subject.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+      const dateStr = dateMatch ? dateMatch[1] : moment.utc(authorIso).format('YYYY-MM-DD');
+      generatedDates.add(dateStr);
+      dateCommitCounts.set(dateStr, (dateCommitCounts.get(dateStr) || 0) + 1);
+    }
+  }
+
+  const sortedDates = [...generatedDates].sort();
+
+  return {
+    totalCommits: lines.length,
+    generatedCommits,
+    generatedDates,
+    dateCommitCounts,
+    firstGeneratedDate: sortedDates[0] || null,
+    lastGeneratedDate: sortedDates[sortedDates.length - 1] || null,
+  };
+}
+
+/**
+ * Loads processed dates and per-day entries from previous non-simulated runs.
+ */
+async function loadPreviousPlanState(rootDir, dataFileRel, hasGeneratedCommits) {
+  if (!hasGeneratedCommits) {
+    return { processedDates: new Set(), existingByDate: new Map() };
+  }
+
+  try {
+    const raw = await fs.readFile(path.resolve(rootDir, dataFileRel), 'utf8');
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.simulated === false && Array.isArray(parsed.contributions)) {
+      const processedDates = new Set();
+      const existingByDate = new Map();
+      for (const entry of parsed.contributions) {
+        if (entry?.date) {
+          processedDates.add(entry.date);
+          existingByDate.set(entry.date, entry);
+        }
+      }
+      if (Array.isArray(parsed.processedDates)) {
+        for (const d of parsed.processedDates) processedDates.add(d);
+      }
+      return { processedDates, existingByDate };
+    }
+  } catch {
+    // Missing or unreadable file; rely strictly on git log dates.
+  }
+
+  return { processedDates: new Set(), existingByDate: new Map() };
+}
+
+function classifyCommitCount(count, levels) {
+  if (count <= 0) {
+    return { level: levels.inactive.level, type: levels.inactive.type };
+  }
+  for (const key of ['low', 'medium', 'high', 'very-high']) {
+    const meta = levels[key];
+    if (count >= meta.minCount && count <= meta.maxCount) {
+      return { level: meta.level, type: meta.type };
+    }
+  }
+  return { level: levels['very-high'].level, type: levels['very-high'].type };
+}
+
+function buildFastImportRecord({
+  branchRef,
+  parentFromRef,
+  authorName,
+  authorEmail,
+  timestampSec,
+  message,
+  files,
+}) {
+  const headerLines = [
+    `commit ${branchRef}`,
+    `author ${authorName} <${authorEmail}> ${timestampSec} +0000`,
+    `committer ${authorName} <${authorEmail}> ${timestampSec} +0000`,
+    `data ${Buffer.byteLength(message, 'utf8')}`,
+    message,
+  ];
+
+  if (parentFromRef) {
+    headerLines.push(`from ${parentFromRef}`);
+  }
+
+  const buffers = [Buffer.from(`${headerLines.join('\n')}\n`, 'utf8')];
+
+  for (const file of files) {
+    const contentBuf = Buffer.isBuffer(file.content)
+      ? file.content
+      : Buffer.from(String(file.content), 'utf8');
+    const fileHeader = `M 100644 inline ${file.gitPath}\ndata ${contentBuf.length}\n`;
+    buffers.push(Buffer.from(fileHeader, 'utf8'), contentBuf, Buffer.from('\n', 'utf8'));
+  }
+
+  return Buffer.concat(buffers);
+}
+
+/**
+ * Creates real backdated Git commits matching `plan` using `git fast-import`.
  *
  * @param {object} options
  * @param {string} [options.repoPath]
- * @param {string} options.message - Commit message describing real changes.
- * @param {string[]} [options.files=['.']] - Paths to stage.
+ * @param {object} options.plan - Output from `generateContributionPlan`.
+ * @param {'fill'|'append'} [options.mode='fill'] - 'fill' skips already processed dates; 'append' commits all active days in plan.
+ * @param {boolean} [options.allowFuture=false]
+ * @param {string} [options.heartbeatFile='data/heartbeat.txt']
+ * @param {string} [options.dataFile='data/contributions.json']
+ * @param {string} [options.commitTag='[status-gen]']
  */
-export async function commitGenuineChanges({
+export async function applyContributionCommits({
+  repoPath = process.cwd(),
+  plan,
+  mode = 'fill',
+  allowFuture = false,
+  heartbeatFile,
+  dataFile,
+  commitTag,
+} = {}) {
+  if (!plan || !Array.isArray(plan.contributions)) {
+    throw new Error('A valid contribution plan is required.');
+  }
+
+  const defaults = buildConfig();
+  const resolvedHeartbeatRel = (heartbeatFile || defaults.paths.heartbeatFile).replace(/\\/g, '/');
+  const resolvedDataRel = (dataFile || defaults.paths.dataFile).replace(/\\/g, '/');
+  const tag = commitTag || defaults.commitTag;
+
+  const status = await getRepoStatus(repoPath);
+  if (!status.isRepo) {
+    throw new Error(status.message || 'Target directory is not a Git repository.');
+  }
+  if (!status.identity.valid) {
+    throw new Error(
+      `Git identity is incomplete (missing: ${status.identity.missing.join(', ')}). Configure user.name and user.email first.`,
+    );
+  }
+  if (status.isDetachedHead) {
+    throw new Error('Cannot apply contribution commits on a detached HEAD. Checkout a branch first.');
+  }
+  if (status.inProgressOp) {
+    throw new Error('Cannot apply contribution commits while a merge or rebase is in progress.');
+  }
+
+  const targetBranch = status.branch === 'HEAD (unborn)' ? 'main' : status.branch;
+  const branchRef = `refs/heads/${targetBranch}`;
+
+  const history = await getGeneratedRepoHistory(status.rootDir, tag);
+  const { processedDates: trackedProcessedDates, existingByDate } = await loadPreviousPlanState(
+    status.rootDir,
+    resolvedDataRel,
+    history.generatedCommits > 0,
+  );
+  const alreadyCoveredDates = new Set([...history.generatedDates, ...trackedProcessedDates]);
+
+  const todayStr = getTodayUtcDate();
+  const nowSec = Math.floor(Date.now() / 1000);
+  const tsRng = createSeededRng(`${plan.seed}:timestamps:${nowSec}`);
+
+  const candidateDays = [];
+  const candidateByDate = new Map();
+  let skippedExistingDays = 0;
+  let skippedFutureDays = 0;
+
+  for (const day of plan.contributions) {
+    if (!allowFuture && day.date > todayStr) {
+      skippedFutureDays += 1;
+      continue;
+    }
+    if (mode === 'fill' && alreadyCoveredDates.has(day.date)) {
+      skippedExistingDays += 1;
+      continue;
+    }
+    candidateDays.push(day);
+    candidateByDate.set(day.date, day);
+  }
+
+  const commitSpecs = [];
+  let activeDaysApplied = 0;
+  let inactiveDaysSkipped = 0;
+
+  for (const day of candidateDays) {
+    if (day.count <= 0) {
+      inactiveDaysSkipped += 1;
+      continue;
+    }
+
+    activeDaysApplied += 1;
+    const timestamps = generateCommitTimestampsForDay(
+      day.date,
+      day.count,
+      tsRng,
+      nowSec,
+      allowFuture,
+    );
+
+    for (let i = 0; i < timestamps.length; i += 1) {
+      const ts = timestamps[i];
+      const iso = new Date(ts * 1000).toISOString();
+      commitSpecs.push({
+        date: day.date,
+        level: day.level,
+        type: day.type,
+        indexInDay: i + 1,
+        dayTotal: day.count,
+        timestampSec: ts,
+        iso,
+        message: `chore(status): activity ${day.date} (${i + 1}/${day.count}) ${tag}`,
+      });
+    }
+  }
+
+  if (commitSpecs.length === 0) {
+    return {
+      commitsCreated: 0,
+      activeDaysApplied: 0,
+      inactiveDaysSkipped,
+      skippedExistingDays,
+      skippedFutureDays,
+      branch: targetBranch,
+      alreadyUpToDate: candidateDays.length === 0,
+      dataFilePath: path.resolve(status.rootDir, resolvedDataRel),
+    };
+  }
+
+  const allProcessedDates = new Set(alreadyCoveredDates);
+  for (const d of candidateDays) {
+    allProcessedDates.add(d.date);
+  }
+
+  const levels = plan.levels || defaults.levels;
+  const effectiveContributions = plan.contributions.map((day) => {
+    const existingEntry = existingByDate.get(day.date);
+    const priorGitCount = history.dateCommitCounts.get(day.date) || 0;
+    const candidate = candidateByDate.get(day.date);
+
+    if (candidate) {
+      const totalCount = mode === 'append' ? priorGitCount + candidate.count : candidate.count;
+      const classified = classifyCommitCount(totalCount, levels);
+      return {
+        date: day.date,
+        count: totalCount,
+        level: classified.level,
+        type: classified.type,
+        x: day.x,
+        y: day.y,
+      };
+    }
+
+    if (existingEntry) {
+      const count = Math.max(existingEntry.count || 0, priorGitCount);
+      const classified = classifyCommitCount(count, levels);
+      return {
+        date: day.date,
+        count,
+        level: classified.level,
+        type: classified.type,
+        x: day.x,
+        y: day.y,
+      };
+    }
+
+    const classified = classifyCommitCount(priorGitCount, levels);
+    return {
+      date: day.date,
+      count: priorGitCount,
+      level: classified.level,
+      type: classified.type,
+      x: day.x,
+      y: day.y,
+    };
+  });
+
+  const effectiveSummary = summarizeContributions(effectiveContributions);
+
+  const updatedPlanPayload = {
+    ...plan,
+    simulated: false,
+    mode: 'git',
+    summary: effectiveSummary,
+    contributions: effectiveContributions,
+    appliedInLastRun: {
+      commitsCreated: commitSpecs.length,
+      activeDaysApplied,
+      inactiveDaysSkipped,
+      skippedExistingDays,
+      mode,
+      appliedAt: new Date().toISOString(),
+    },
+    processedDates: [...allProcessedDates].sort(),
+  };
+  const serializedPlan = `${JSON.stringify(updatedPlanPayload, null, 2)}\n`;
+
+  const recordChunks = [];
+  for (let i = 0; i < commitSpecs.length; i += 1) {
+    const spec = commitSpecs[i];
+    const isFirst = i === 0;
+    const isLast = i === commitSpecs.length - 1;
+
+    const files = [
+      {
+        gitPath: resolvedHeartbeatRel,
+        content: `${spec.iso} | ${spec.date} | ${spec.indexInDay}/${spec.dayTotal} | level:${spec.level} (${spec.type}) | seed:${plan.seed}\n`,
+      },
+    ];
+
+    if (isLast) {
+      files.push({
+        gitPath: resolvedDataRel,
+        content: serializedPlan,
+      });
+    }
+
+    recordChunks.push(
+      buildFastImportRecord({
+        branchRef,
+        parentFromRef: isFirst && status.hasCommits ? `${branchRef}^0` : null,
+        authorName: status.identity.name,
+        authorEmail: status.identity.email,
+        timestampSec: spec.timestampSec,
+        message: spec.message,
+        files,
+      }),
+    );
+  }
+
+  const importStream = Buffer.concat(recordChunks);
+  const importRes = await runGitProcess(['fast-import', '--quiet'], {
+    cwd: status.rootDir,
+    input: importStream,
+  });
+
+  if (importRes.code !== 0) {
+    throw new Error(`git fast-import failed (exit ${importRes.code}): ${importRes.stderr.trim()}`);
+  }
+
+  // Sync only the files written by fast-import into index and working tree so any
+  // unrelated uncommitted user edits remain untouched.
+  const syncRes = await runGitProcess(
+    ['checkout', 'HEAD', '--', resolvedHeartbeatRel, resolvedDataRel],
+    { cwd: status.rootDir },
+  );
+
+  if (syncRes.code !== 0) {
+    throw new Error(`Failed to sync working files after fast-import: ${syncRes.stderr.trim()}`);
+  }
+
+  const headRes = await runGitProcess(['rev-parse', 'HEAD'], { cwd: status.rootDir });
+
+  return {
+    commitsCreated: commitSpecs.length,
+    activeDaysApplied,
+    inactiveDaysSkipped,
+    skippedExistingDays,
+    skippedFutureDays,
+    branch: targetBranch,
+    headCommit: headRes.stdout.trim(),
+    alreadyUpToDate: false,
+    dataFilePath: path.resolve(status.rootDir, resolvedDataRel),
+    heartbeatFilePath: path.resolve(status.rootDir, resolvedHeartbeatRel),
+  };
+}
+
+/**
+ * Stages and commits working-tree changes using the current system timestamp.
+ * Uses `STATUS_SKIP_HOOK=1` when `skipHook` is true so callers can manage calendar generation explicitly.
+ *
+ * @param {object} options
+ * @param {string} [options.repoPath]
+ * @param {string} options.message
+ * @param {string[]} [options.files=['.']]
+ * @param {boolean} [options.skipHook=false]
+ */
+export async function commitWorkingChanges({
   repoPath = process.cwd(),
   message,
   files = ['.'],
+  skipHook = false,
 } = {}) {
   if (typeof message !== 'string' || message.trim().length === 0) {
     throw new Error('Commit message must be a non-empty string.');
@@ -161,45 +629,69 @@ export async function commitGenuineChanges({
   if (!repoStatus.isRepo) {
     throw new Error(repoStatus.message || 'Target directory is not a Git repository.');
   }
-
   if (!repoStatus.identity.valid) {
     throw new Error(
       `Git identity is incomplete (missing: ${repoStatus.identity.missing.join(', ')}). Configure user.name and user.email first.`,
     );
   }
 
-  const git = createGitClient(repoPath);
+  const git = createGitClient(repoStatus.rootDir);
   await git.add(files);
 
   const postStageStatus = await git.status();
   if (postStageStatus.staged.length === 0 && postStageStatus.isClean()) {
-    throw new Error('No genuine project changes found to commit.');
+    return {
+      committed: false,
+      reason: 'Working tree is already clean.',
+    };
   }
   if (postStageStatus.staged.length === 0) {
-    throw new Error('No staged changes to commit after adding specified paths.');
+    return {
+      committed: false,
+      reason: 'No staged changes to commit.',
+    };
   }
 
-  // Strictly create a genuine current-date commit (no --date, no --amend, no --allow-empty).
-  const result = await git.commit(message.trim());
+  const commitArgs = ['commit', '-m', message.trim()];
+  const res = await runGitProcess(commitArgs, {
+    cwd: repoStatus.rootDir,
+    env: skipHook ? { STATUS_SKIP_HOOK: '1' } : undefined,
+  });
+
+  if (res.code !== 0) {
+    throw new Error(`git commit failed: ${res.stderr.trim() || res.stdout.trim()}`);
+  }
+
+  const afterStatus = await getRepoStatus(repoStatus.rootDir);
 
   return {
-    commitHash: result.commit,
-    branch: result.branch,
+    committed: true,
+    commitHash: afterStatus.latestCommit?.hash || '',
+    branch: afterStatus.branch,
     message: message.trim(),
-    summary: result.summary,
     timestamp: moment.utc().toISOString(),
   };
 }
 
 /**
- * Pushes existing committed history to a configured remote ONLY after explicit confirmation.
- * Never uses `--force` and never overwrites remote history.
+ * Backwards-compatible wrapper that throws if there are no changes to commit.
+ */
+export async function commitGenuineChanges(options = {}) {
+  const res = await commitWorkingChanges(options);
+  if (!res.committed) {
+    throw new Error(res.reason || 'No genuine project changes found to commit.');
+  }
+  return res;
+}
+
+/**
+ * Pushes committed history to a configured remote after confirmation (or `confirm: true`).
  *
  * @param {object} options
  * @param {string} [options.repoPath]
  * @param {string} [options.remote='origin']
  * @param {string} [options.branch]
- * @param {boolean | ((details: { remote: string, remoteUrl: string, branch: string, latestCommit: object }) => Promise<boolean>|boolean)} options.confirm
+ * @param {boolean | ((details: object) => Promise<boolean>|boolean)} options.confirm
  */
 export async function pushChanges({
   repoPath = process.cwd(),
@@ -211,7 +703,6 @@ export async function pushChanges({
   if (!repoStatus.isRepo) {
     throw new Error(repoStatus.message || 'Target directory is not a Git repository.');
   }
-
   if (!repoStatus.hasCommits) {
     throw new Error('Cannot push: repository has no commits yet.');
   }
@@ -251,7 +742,7 @@ export async function pushChanges({
     };
   }
 
-  const git = createGitClient(repoPath);
+  const git = createGitClient(repoStatus.rootDir);
   const pushResult = await git.push(['-u', remote, targetBranch]);
 
   return {

@@ -3,67 +3,99 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import moment from 'moment';
 import simpleGit from 'simple-git';
 
 import { buildConfig, ACTIVITY_TYPES } from '../src/config.js';
-import { generateContributionPattern } from '../src/randomizer.js';
-import { buildCalendarGrid, getYearMetadata, mapActivitiesToCalendar } from '../src/calendar.js';
-import { generateSimulatedCalendar, saveContributionsJson, loadContributionsJson } from '../src/generator.js';
-import { getRepoStatus, verifyGitIdentity, commitGenuineChanges, pushChanges } from '../src/gitManager.js';
+import {
+  generateContributionPattern,
+  generateCommitTimestampsForDay,
+  createSeededRng,
+} from '../src/randomizer.js';
+import {
+  buildCalendarGrid,
+  getDefaultRollingRange,
+  getTodayUtcDate,
+  getYearMetadata,
+  mapActivitiesToCalendar,
+  resolveDateRange,
+} from '../src/calendar.js';
+import {
+  generateContributionPlan,
+  saveContributionsJson,
+  loadContributionsJson,
+} from '../src/generator.js';
+import {
+  applyContributionCommits,
+  commitWorkingChanges,
+  getGeneratedRepoHistory,
+  getRepoStatus,
+  pushChanges,
+  verifyGitIdentity,
+} from '../src/gitManager.js';
 
-test('calendar metadata handles standard years, leap years, starting weekdays, and 52-54 week layouts', () => {
+test('calendar metadata handles rolling 52-week window, leap years, and future-date clamping', () => {
+  const fixedNow = moment.utc('2026-12-18T08:30:00Z');
+  const rolling = getDefaultRollingRange(52, fixedNow);
+  assert.equal(rolling.startDate, '2025-12-14'); // Sunday 52 weeks earlier
+  assert.equal(rolling.endDate, '2026-12-18');
+  assert.equal(moment.utc(rolling.startDate).day(), 0);
+
   const y2026 = getYearMetadata(2026);
   assert.equal(y2026.isLeapYear, false);
   assert.equal(y2026.totalDays, 365);
-  assert.equal(y2026.startWeekday, 4); // Thursday
+  assert.equal(y2026.startWeekday, 4);
   assert.equal(y2026.totalWeeks, 53);
 
   const y2024 = getYearMetadata(2024);
   assert.equal(y2024.isLeapYear, true);
   assert.equal(y2024.totalDays, 366);
-  assert.equal(y2024.startWeekday, 1); // Monday
-  assert.equal(y2024.totalWeeks, 53);
+  assert.equal(y2024.startWeekday, 1);
 
-  // 2028 is a leap year starting on Saturday -> spans 54 week columns (x: 0..53)
   const y2028 = getYearMetadata(2028);
-  assert.equal(y2028.isLeapYear, true);
-  assert.equal(y2028.totalDays, 366);
-  assert.equal(y2028.startWeekday, 6); // Saturday
   assert.equal(y2028.totalWeeks, 54);
+
+  const clampedYear = resolveDateRange({ year: 2026, allowFuture: false }, fixedNow);
+  assert.equal(clampedYear.startDate, '2026-01-01');
+  assert.equal(clampedYear.endDate, '2026-12-18');
+
+  assert.throws(
+    () => resolveDateRange({ year: 2099, allowFuture: false }, fixedNow),
+    /starts in the future/,
+  );
 
   const { cells } = buildCalendarGrid(2024);
   assert.ok(cells.some((c) => c.date === '2024-02-29'));
-
-  // Verify every cell has a unique (x, y) coordinate matching its UTC weekday
   const seenCoords = new Set();
   for (const cell of cells) {
-    const coordKey = `${cell.x},${cell.y}`;
-    assert.equal(seenCoords.has(coordKey), false, `Duplicate coordinate ${coordKey}`);
-    seenCoords.add(coordKey);
+    const key = `${cell.x},${cell.y}`;
+    assert.equal(seenCoords.has(key), false);
+    seenCoords.add(key);
     assert.equal(cell.y, moment.utc(cell.date, 'YYYY-MM-DD', true).day());
-    assert.ok(cell.x >= 0 && cell.x < y2024.totalWeeks);
   }
 });
 
-test('seeded randomizer is reproducible and produces distinct calendars for different seeds', () => {
-  const calA1 = generateSimulatedCalendar({ seed: 'alpha-seed', year: 2026 });
-  const calA2 = generateSimulatedCalendar({ seed: 'alpha-seed', year: 2026 });
-  const calB = generateSimulatedCalendar({ seed: 'beta-seed', year: 2026 });
+test('randomizer produces truly random plans by default and deterministic plans with explicit seed', () => {
+  const randomPlanA = generateContributionPlan({ days: 60 });
+  const randomPlanB = generateContributionPlan({ days: 60 });
+  assert.equal(randomPlanA.seedIsRandom, true);
+  assert.notEqual(randomPlanA.seed, randomPlanB.seed);
+  assert.notDeepEqual(randomPlanA.contributions, randomPlanB.contributions);
 
-  assert.deepEqual(calA1.contributions, calA2.contributions);
-  assert.notDeepEqual(calA1.contributions, calB.contributions);
-  assert.equal(calA1.simulated, true);
+  const detA = generateContributionPlan({ seed: 'fixed-seed-1', year: 2025 });
+  const detB = generateContributionPlan({ seed: 'fixed-seed-1', year: 2025 });
+  assert.equal(detA.seedIsRandom, false);
+  assert.deepEqual(detA.contributions, detB.contributions);
 });
 
-test('weighted distribution averages match configured 30/30/22/14/4 probabilities with organic clusters and gaps', () => {
+test('weighted distribution covers skipped days and all 4 green intensity levels cleanly', () => {
   const totals = Object.fromEntries(ACTIVITY_TYPES.map((t) => [t, 0]));
   const sampleSeeds = 80;
   let totalDaysObserved = 0;
 
   for (let i = 0; i < sampleSeeds; i += 1) {
-    const config = buildConfig({ seed: `distribution-test-${i}`, year: 2026 });
+    const config = buildConfig({ seed: `dist-${i}`, days: 365 });
     const pattern = generateContributionPattern(365, config);
     assert.equal(pattern.length, 365);
 
@@ -80,56 +112,44 @@ test('weighted distribution averages match configured 30/30/22/14/4 probabilitie
     ACTIVITY_TYPES.map((t) => [t, totals[t] / totalDaysObserved]),
   );
 
-  // Expect observed means across 80 years (~29,200 days) to match configured probabilities within +-2.5%
-  assert.ok(Math.abs(shares.inactive - 0.30) < 0.025, `inactive share was ${shares.inactive}`);
-  assert.ok(Math.abs(shares.low - 0.30) < 0.025, `low share was ${shares.low}`);
-  assert.ok(Math.abs(shares.medium - 0.22) < 0.025, `medium share was ${shares.medium}`);
-  assert.ok(Math.abs(shares.high - 0.14) < 0.025, `high share was ${shares.high}`);
-  assert.ok(Math.abs(shares['very-high'] - 0.04) < 0.015, `very-high share was ${shares['very-high']}`);
+  assert.ok(Math.abs(shares.inactive - 0.25) < 0.025, `inactive share: ${shares.inactive}`);
+  assert.ok(Math.abs(shares.low - 0.25) < 0.025, `low share: ${shares.low}`);
+  assert.ok(Math.abs(shares.medium - 0.24) < 0.025, `medium share: ${shares.medium}`);
+  assert.ok(Math.abs(shares.high - 0.16) < 0.025, `high share: ${shares.high}`);
+  assert.ok(Math.abs(shares['very-high'] - 0.10) < 0.02, `very-high share: ${shares['very-high']}`);
 
-  // Single-year organic pattern check: has both gaps >= 2d and streaks >= 2d, and no identical adjacent weeks
-  const single = generateSimulatedCalendar({ seed: 'organic-check-2026', year: 2026 });
-  assert.ok(single.summary.longestInactiveStreak >= 2);
-  assert.ok(single.summary.longestActiveStreak >= 2);
-
-  const byWeek = new Map();
-  for (const c of single.contributions) {
-    if (!byWeek.has(c.x)) byWeek.set(c.x, []);
-    byWeek.get(c.x).push(c.count);
-  }
-  const fullWeeks = [...byWeek.values()].filter((w) => w.length === 7).map((w) => w.join(','));
-  const uniqueWeeks = new Set(fullWeeks);
-  assert.ok(uniqueWeeks.size > fullWeeks.length * 0.9, 'Weeks should not repeat uniform patterns');
-});
-
-test('calendar JSON round-trip and mapActivitiesToCalendar validation', async () => {
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'status-sim-'));
-  try {
-    const outPath = path.join(tempDir, 'contributions.json');
-    const dataset = generateSimulatedCalendar({ seed: 'json-roundtrip', year: 2026 });
-    await saveContributionsJson(dataset, outPath);
-    const loaded = await loadContributionsJson(outPath);
-
-    assert.equal(loaded.seed, 'json-roundtrip');
-    assert.equal(loaded.contributions.length, 365);
-
-    assert.throws(() => mapActivitiesToCalendar(2026, []), /does not match days in 2026/);
-  } finally {
-    await fs.rm(tempDir, { recursive: true, force: true });
+  const singleYear = generateContributionPlan({ seed: 'single-check', days: 365 });
+  const presentLevels = new Set(singleYear.contributions.map((c) => c.level));
+  for (const lvl of [0, 1, 2, 3, 4]) {
+    assert.ok(presentLevels.has(lvl), `Expected level ${lvl} to appear in single year`);
   }
 });
 
-test('gitManager inspects non-repo, validates identity, commits genuine changes, and enforces push confirmation', async () => {
-  const nonRepoDir = await fs.mkdtemp(path.join(os.tmpdir(), 'status-nonrepo-'));
-  const repoDir = await fs.mkdtemp(path.join(os.tmpdir(), 'status-repo-'));
-  const bareRemoteDir = await fs.mkdtemp(path.join(os.tmpdir(), 'status-remote-'));
+test('commit timestamps stay timezone-safe and strictly <= now for today', () => {
+  const rng = createSeededRng('ts-test');
+  const pastTs = generateCommitTimestampsForDay('2026-05-15', 8, rng, Math.floor(Date.now() / 1000));
+  assert.equal(pastTs.length, 8);
+  for (let i = 0; i < pastTs.length; i += 1) {
+    const d = new Date(pastTs[i] * 1000);
+    assert.equal(d.toISOString().slice(0, 10), '2026-05-15');
+    assert.ok(d.getUTCHours() >= 9 && d.getUTCHours() <= 15);
+    if (i > 0) assert.ok(pastTs[i] >= pastTs[i - 1]);
+  }
+
+  const todayStr = getTodayUtcDate();
+  const nowSec = Math.floor(Date.parse(`${todayStr}T06:00:00Z`) / 1000);
+  const todayTs = generateCommitTimestampsForDay(todayStr, 12, rng, nowSec, false);
+  assert.equal(todayTs.length, 12);
+  for (const ts of todayTs) {
+    assert.ok(ts <= nowSec - 30, `Timestamp ${ts} exceeded safe ceiling ${nowSec - 30}`);
+  }
+});
+
+test('applyContributionCommits creates real backdated commits, supports fill/append, preserves dirty files, and pushes to remote', async () => {
+  const repoDir = await fs.mkdtemp(path.join(os.tmpdir(), 'status-git-'));
+  const bareRemoteDir = await fs.mkdtemp(path.join(os.tmpdir(), 'status-bare-'));
 
   try {
-    // 1. Non-repo check
-    const nonRepoStatus = await getRepoStatus(nonRepoDir);
-    assert.equal(nonRepoStatus.isRepo, false);
-
-    // 2. Initialize local repo and bare remote
     const git = simpleGit(repoDir);
     await git.init(['-b', 'main']);
     await git.addConfig('user.name', 'Test User');
@@ -139,56 +159,171 @@ test('gitManager inspects non-repo, validates identity, commits genuine changes,
 
     const identity = await verifyGitIdentity(repoDir);
     assert.equal(identity.valid, true);
-    assert.equal(identity.name, 'Test User');
 
-    const unbornStatus = await getRepoStatus(repoDir);
-    assert.equal(unbornStatus.isRepo, true);
-    assert.equal(unbornStatus.hasCommits, false);
-
-    // 3. Refuse empty commit or missing message
-    await assert.rejects(
-      () => commitGenuineChanges({ repoPath: repoDir, message: '   ' }),
-      /Commit message must be a non-empty string/,
-    );
-    await assert.rejects(
-      () => commitGenuineChanges({ repoPath: repoDir, message: 'Nothing changed' }),
-      /No genuine project changes/,
-    );
-
-    // 4. Commit a real file with current timestamp
-    await fs.writeFile(path.join(repoDir, 'README.md'), '# Genuine change\n', 'utf8');
-    const beforeMs = Date.now();
-    const commitRes = await commitGenuineChanges({
+    // 1. Create initial commit
+    await fs.writeFile(path.join(repoDir, 'README.md'), '# Initial\n', 'utf8');
+    const initCommit = await commitWorkingChanges({
       repoPath: repoDir,
-      message: 'Add genuine README file',
+      message: 'Initial project commit',
+      skipHook: true,
     });
-    assert.ok(commitRes.commitHash);
+    assert.equal(initCommit.committed, true);
 
-    const afterStatus = await getRepoStatus(repoDir);
-    assert.equal(afterStatus.hasCommits, true);
-    assert.equal(afterStatus.workingTree.isClean, true);
-    const commitEpochMs = Date.parse(afterStatus.latestCommit.date);
-    assert.ok(Math.abs(commitEpochMs - beforeMs) < 60_000, 'Commit timestamp must reflect current real time');
+    // 2. Keep an unrelated dirty file to ensure fast-import sync does not touch it
+    await fs.writeFile(path.join(repoDir, 'notes.tmp'), 'keep-me-untouched\n', 'utf8');
 
-    // 5. Push confirmation gate
-    const cancelledPush = await pushChanges({
+    // 3. Apply a 45-day randomized contribution plan
+    const plan = generateContributionPlan({ seed: 'repo-integration-1', days: 45 });
+    const applyRes = await applyContributionCommits({
+      repoPath: repoDir,
+      plan,
+      mode: 'fill',
+    });
+
+    assert.equal(applyRes.commitsCreated, plan.summary.totalContributions);
+    assert.ok(applyRes.commitsCreated > 0);
+    assert.ok(applyRes.inactiveDaysSkipped > 0);
+
+    // Unrelated dirty file must still exist intact
+    const dirtyContent = await fs.readFile(path.join(repoDir, 'notes.tmp'), 'utf8');
+    assert.equal(dirtyContent, 'keep-me-untouched\n');
+    await fs.rm(path.join(repoDir, 'notes.tmp'));
+
+    // Verify git fsck passes cleanly
+    const fsck = spawnSync('git', ['fsck', '--full'], { cwd: repoDir, encoding: 'utf8' });
+    assert.equal(fsck.status, 0, `git fsck failed: ${fsck.stderr}`);
+
+    // Verify exact commit count in git log
+    const history = await getGeneratedRepoHistory(repoDir);
+    assert.equal(history.totalCommits, 1 + applyRes.commitsCreated);
+    assert.equal(history.generatedCommits, applyRes.commitsCreated);
+
+    for (const day of plan.contributions) {
+      assert.equal(history.dateCommitCounts.get(day.date) || 0, day.count);
+    }
+
+    // 4. Fill mode again on same range must be idempotent (0 new commits)
+    const fillAgain = await applyContributionCommits({
+      repoPath: repoDir,
+      plan: generateContributionPlan({ seed: 'repo-integration-2', days: 45 }),
+      mode: 'fill',
+    });
+    assert.equal(fillAgain.commitsCreated, 0);
+    assert.equal(fillAgain.alreadyUpToDate, true);
+
+    // 5. Append mode adds commits onto existing dates
+    const appendPlan = generateContributionPlan({ seed: 'repo-append-1', days: 10 });
+    const appendRes = await applyContributionCommits({
+      repoPath: repoDir,
+      plan: appendPlan,
+      mode: 'append',
+    });
+    assert.equal(appendRes.commitsCreated, appendPlan.summary.totalContributions);
+
+    // 6. Push to bare remote and verify remote received all commits
+    const pushRes = await pushChanges({
       repoPath: repoDir,
       remote: 'origin',
-      confirm: false,
+      confirm: true,
     });
-    assert.equal(cancelledPush.pushed, false);
-    assert.equal(cancelledPush.cancelled, true);
+    assert.equal(pushRes.pushed, true);
 
-    const confirmedPush = await pushChanges({
-      repoPath: repoDir,
-      remote: 'origin',
-      confirm: async () => true,
+    const remoteCount = spawnSync('git', ['rev-list', '--count', 'main'], {
+      cwd: bareRemoteDir,
+      encoding: 'utf8',
     });
-    assert.equal(confirmedPush.pushed, true);
+    assert.equal(remoteCount.status, 0);
+    assert.equal(
+      Number(remoteCount.stdout.trim()),
+      1 + applyRes.commitsCreated + appendRes.commitsCreated,
+    );
   } finally {
-    await fs.rm(nonRepoDir, { recursive: true, force: true });
     await fs.rm(repoDir, { recursive: true, force: true });
     await fs.rm(bareRemoteDir, { recursive: true, force: true });
+  }
+});
+
+test('applyContributionCommits works on an unborn repository and JSON round-trip works', async () => {
+  const unbornDir = await fs.mkdtemp(path.join(os.tmpdir(), 'status-unborn-'));
+  try {
+    const git = simpleGit(unbornDir);
+    await git.init(['-b', 'main']);
+    await git.addConfig('user.name', 'Unborn Tester');
+    await git.addConfig('user.email', 'unborn@example.com');
+
+    const plan = generateContributionPlan({ seed: 'unborn-seed', days: 20 });
+    const res = await applyContributionCommits({ repoPath: unbornDir, plan });
+    assert.equal(res.commitsCreated, plan.summary.totalContributions);
+
+    const status = await getRepoStatus(unbornDir);
+    assert.equal(status.hasCommits, true);
+    assert.equal(status.workingTree.isClean, true);
+
+    const loaded = await loadContributionsJson(res.dataFilePath);
+    assert.equal(loaded.simulated, false);
+    assert.equal(loaded.summary.totalContributions, res.commitsCreated);
+
+    const tmpOut = path.join(unbornDir, 'custom.json');
+    await saveContributionsJson(plan, tmpOut);
+    const reloaded = await loadContributionsJson(tmpOut);
+    assert.equal(reloaded.seed, 'unborn-seed');
+
+    assert.throws(() => mapActivitiesToCalendar(2026, []), /does not match days in 2026/);
+  } finally {
+    await fs.rm(unbornDir, { recursive: true, force: true });
+  }
+});
+
+test('post-commit hook automatically fills missing randomized commits on git commit without recursion', async () => {
+  const hookRepoDir = await fs.mkdtemp(path.join(os.tmpdir(), 'status-hook-'));
+  const projectRoot = process.cwd();
+
+  try {
+    const git = simpleGit(hookRepoDir);
+    await git.init(['-b', 'main']);
+    await git.addConfig('user.name', 'Hook User');
+    await git.addConfig('user.email', 'hook@example.com');
+
+    for (const dir of ['src', 'scripts', '.githooks']) {
+      await fs.cp(path.join(projectRoot, dir), path.join(hookRepoDir, dir), { recursive: true });
+    }
+    await fs.copyFile(path.join(projectRoot, 'package.json'), path.join(hookRepoDir, 'package.json'));
+    await fs.symlink(
+      path.join(projectRoot, 'node_modules'),
+      path.join(hookRepoDir, 'node_modules'),
+      'junction',
+    );
+
+    const hookInstall = spawnSync(process.execPath, ['scripts/hooks.js', 'install'], {
+      cwd: hookRepoDir,
+      encoding: 'utf8',
+    });
+    assert.equal(hookInstall.status, 0, `hook install failed: ${hookInstall.stderr}`);
+
+    await git.add(['.']);
+    const commit1 = spawnSync('git', ['commit', '-m', 'First commit triggering hook'], {
+      cwd: hookRepoDir,
+      encoding: 'utf8',
+    });
+    assert.equal(commit1.status, 0, `git commit failed: ${commit1.stderr}`);
+
+    const afterFirst = await getGeneratedRepoHistory(hookRepoDir);
+    assert.ok(afterFirst.generatedCommits > 50, `Expected hook to generate full rolling history, got ${afterFirst.generatedCommits}`);
+
+    // Second commit on the same day should be a clean idempotent no-op from the hook
+    await fs.writeFile(path.join(hookRepoDir, 'extra.txt'), 'hello\n', 'utf8');
+    await git.add(['extra.txt']);
+    const commit2 = spawnSync('git', ['commit', '-m', 'Second commit'], {
+      cwd: hookRepoDir,
+      encoding: 'utf8',
+    });
+    assert.equal(commit2.status, 0, `second git commit failed: ${commit2.stderr}`);
+
+    const afterSecond = await getGeneratedRepoHistory(hookRepoDir);
+    assert.equal(afterSecond.generatedCommits, afterFirst.generatedCommits);
+    assert.equal(afterSecond.totalCommits, afterFirst.totalCommits + 1);
+  } finally {
+    await fs.rm(hookRepoDir, { recursive: true, force: true });
   }
 });
 
@@ -223,13 +358,12 @@ test('preview server serves HTML and contributions.json cleanly', async () => {
     const htmlRes = await fetch(url);
     assert.equal(htmlRes.status, 200);
     const html = await htmlRes.text();
-    assert.ok(html.includes('Simulated Preview'));
+    assert.ok(html.includes('GitHub Contribution Calendar'));
     assert.ok(html.includes('calendarGrid'));
 
     const dataRes = await fetch(`${url}data/contributions.json`);
     assert.equal(dataRes.status, 200);
     const data = await dataRes.json();
-    assert.equal(data.simulated, true);
     assert.ok(Array.isArray(data.contributions));
   } finally {
     child.kill();

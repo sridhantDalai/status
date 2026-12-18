@@ -1,0 +1,8 @@
+#!/bin/sh
+if [ "$STATUS_SKIP_HOOK" = "1" ]; then
+  exit 0
+fi
+
+# Automatically ensure ungenerated calendar days up to today are populated
+# with randomized commits whenever a normal commit is made.
+node scripts/generate.js --auto

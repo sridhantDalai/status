@@ -82,9 +82,7 @@ export function pickWeightedKey(rng, weightMap) {
   return entries[entries.length - 1][0];
 }
 
-// Conditional activity distributions for special organic regimes.
-// Clusters intentionally blend neighboring levels so they look natural rather
-// than forming rigid rectangular blocks on the calendar grid.
+// Conditional activity distributions for occasional organic streaks/gaps.
 const REGIME_TEMPLATES = {
   inactiveGap: {
     inactive: 1.0,
@@ -94,25 +92,21 @@ const REGIME_TEMPLATES = {
     'very-high': 0.0,
   },
   mediumCluster: {
-    inactive: 0.05,
-    low: 0.20,
-    medium: 0.65,
-    high: 0.10,
+    inactive: 0.08,
+    low: 0.22,
+    medium: 0.58,
+    high: 0.12,
     'very-high': 0.0,
   },
   highCluster: {
-    inactive: 0.05,
-    low: 0.08,
-    medium: 0.22,
-    high: 0.55,
+    inactive: 0.08,
+    low: 0.10,
+    medium: 0.24,
+    high: 0.48,
     'very-high': 0.10,
   },
 };
 
-/**
- * Computes the maximum safe time-fraction a regime can occupy without pushing
- * any remaining baseline probability negative.
- */
 function computeFeasibleShare(desiredShare, template, remaining) {
   if (desiredShare <= 0) return 0;
 
@@ -124,16 +118,9 @@ function computeFeasibleShare(desiredShare, template, remaining) {
     }
   }
 
-  // Keep a small reserve (85% cap) so normal baseline days remain non-degenerate.
   return Math.max(0, Math.min(desiredShare, maxAllowed * 0.85));
 }
 
-/**
- * Builds calibrated regime definitions (shares, conditional weights, run lengths)
- * such that the marginal expected distribution matches `config.probabilities`.
- *
- * @param {object} config
- */
 function buildRegimeModel(config) {
   const target = { ...config.probabilities };
   const remaining = { ...target };
@@ -143,9 +130,13 @@ function buildRegimeModel(config) {
   const clusterBounds = dynamics.clusterLength;
 
   const rawDesired = {
-    inactiveGap: target.inactive * (dynamics.inactivePeriodShare ?? 0.35),
-    mediumCluster: (target.medium * (dynamics.mediumClusterShare ?? 0.32)) / REGIME_TEMPLATES.mediumCluster.medium,
-    highCluster: (target.high * (dynamics.highClusterShare ?? 0.32)) / REGIME_TEMPLATES.highCluster.high,
+    inactiveGap: target.inactive * (dynamics.inactivePeriodShare ?? 0.18),
+    mediumCluster:
+      (target.medium * (dynamics.mediumClusterShare ?? 0.15)) /
+      REGIME_TEMPLATES.mediumCluster.medium,
+    highCluster:
+      (target.high * (dynamics.highClusterShare ?? 0.15)) /
+      REGIME_TEMPLATES.highCluster.high,
   };
 
   const regimeShares = {};
@@ -164,14 +155,13 @@ function buildRegimeModel(config) {
     1 - (regimeShares.inactiveGap + regimeShares.mediumCluster + regimeShares.highCluster),
   );
 
-  // Normalize leftover probabilities for normal baseline days.
   const remainingSum = ACTIVITY_TYPES.reduce((sum, type) => sum + remaining[type], 0);
   const normalWeights = {};
   for (const type of ACTIVITY_TYPES) {
     normalWeights[type] = remainingSum > 0 ? remaining[type] / remainingSum : target[type];
   }
 
-  const normalBounds = { min: 2, max: 7 };
+  const normalBounds = { min: 2, max: 6 };
   const meanLen = (b) => (b.min + b.max) / 2;
 
   return {
@@ -203,22 +193,19 @@ function buildRegimeModel(config) {
 }
 
 /**
- * Generates an organic sequence of simulated daily activity entries for `totalDays`.
+ * Generates a randomized sequence of daily activity entries for `totalDays`.
  *
- * Uses a deterministic seeded PRNG and a calibrated regime-switching model to
- * create natural inactive gaps, scattered low-activity days, medium/high clusters,
- * and rare peak days without repeating weekly patterns.
+ * Balances varied green levels (1-4) and skipped inactive days (0) without
+ * repetitive weekly patterns.
  *
- * @param {number} totalDays - Number of days in the target calendar (e.g. 365 or 366).
- * @param {object} config - Normalized simulator config from `buildConfig`.
+ * @param {number} totalDays - Number of days in the target calendar range.
+ * @param {object} config - Normalized config from `buildConfig`.
  * @returns {Array<{ count: number, level: number, type: string }>}
  */
 export function generateContributionPattern(totalDays, config) {
   const rng = createSeededRng(config.seed);
   const regimes = buildRegimeModel(config);
 
-  // Renewal weights: dividing steady-state target share by mean regime length
-  // ensures long-run time spent in each regime matches its target share.
   const baseEntryWeights = {};
   for (const [name, regime] of Object.entries(regimes)) {
     baseEntryWeights[name] = regime.share > 0 ? regime.share / regime.meanLength : 0;
@@ -232,9 +219,6 @@ export function generateContributionPattern(totalDays, config) {
   for (let dayIndex = 0; dayIndex < totalDays; dayIndex += 1) {
     if (remainingDaysInRegime <= 0) {
       const candidateWeights = { ...baseEntryWeights };
-
-      // Avoid immediate back-to-back runs of the same special regime so
-      // neither long blank gaps nor oversized bright blocks stack unnaturally.
       if (lastSpecialRegime && candidateWeights.normal > 0) {
         candidateWeights[lastSpecialRegime] = 0;
       }
@@ -260,4 +244,67 @@ export function generateContributionPattern(totalDays, config) {
   }
 
   return pattern;
+}
+
+/**
+ * Generates sorted Unix timestamps (seconds) for `count` commits on `dateStr` (`YYYY-MM-DD`).
+ *
+ * Past dates are placed around midday UTC (09:00..15:00 UTC) so the calendar date
+ * stays identical across UTC, IST (+05:30), and Americas timezones.
+ * Today's date is clamped strictly below `nowEpochSeconds - 30` to avoid future commits.
+ *
+ * @param {string} dateStr
+ * @param {number} count
+ * @param {() => number} rng
+ * @param {number} [nowEpochSeconds]
+ * @param {boolean} [allowFuture=false]
+ * @returns {number[]}
+ */
+export function generateCommitTimestampsForDay(
+  dateStr,
+  count,
+  rng,
+  nowEpochSeconds = Math.floor(Date.now() / 1000),
+  allowFuture = false,
+) {
+  if (count <= 0) return [];
+
+  const dayStartMs = Date.parse(`${dateStr}T00:00:00.000Z`);
+  if (Number.isNaN(dayStartMs)) {
+    throw new RangeError(`Invalid date string "${dateStr}". Expected YYYY-MM-DD.`);
+  }
+
+  const dayStartSec = Math.floor(dayStartMs / 1000);
+  const windowStart = dayStartSec + 9 * 3600;  // 09:00:00 UTC
+  const windowEnd = dayStartSec + 15 * 3600;   // 15:00:00 UTC
+
+  let minSec = windowStart;
+  let maxSec = windowEnd;
+
+  if (!allowFuture) {
+    const safeCeiling = nowEpochSeconds - 30;
+    if (safeCeiling < windowEnd) {
+      maxSec = Math.min(windowEnd, safeCeiling);
+      minSec = Math.min(dayStartSec + 60, maxSec - Math.max(count, 10));
+      if (minSec > maxSec) {
+        minSec = maxSec - Math.max(count, 1);
+      }
+    }
+  }
+
+  const span = Math.max(1, maxSec - minSec);
+  const timestamps = [];
+  for (let i = 0; i < count; i += 1) {
+    timestamps.push(minSec + Math.floor(rng() * (span + 1)));
+  }
+  timestamps.sort((a, b) => a - b);
+
+  // Ensure strictly increasing seconds when multiple commits land close together.
+  for (let i = 1; i < timestamps.length; i += 1) {
+    if (timestamps[i] <= timestamps[i - 1]) {
+      timestamps[i] = Math.min(maxSec, timestamps[i - 1] + 1);
+    }
+  }
+
+  return timestamps;
 }

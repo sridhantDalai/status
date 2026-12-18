@@ -3,14 +3,14 @@ import path from 'node:path';
 import moment from 'moment';
 import { ACTIVITY_TYPES, buildConfig } from './config.js';
 import { generateContributionPattern } from './randomizer.js';
-import { mapActivitiesToCalendar, getYearMetadata } from './calendar.js';
+import { mapActivitiesToRange, resolveDateRange } from './calendar.js';
 
 /**
  * Computes summary statistics and actual tier distribution from generated cells.
  *
  * @param {Array<{ count: number, level: number, type: string }>} contributions
  */
-function summarizeContributions(contributions) {
+export function summarizeContributions(contributions) {
   let totalContributions = 0;
   let activeDays = 0;
   let inactiveDays = 0;
@@ -59,31 +59,44 @@ function summarizeContributions(contributions) {
 }
 
 /**
- * Generates a full simulated GitHub contribution dataset for previewing.
- * Does NOT interact with Git history or fabricate commits.
+ * Generates a full randomized GitHub contribution schedule for the resolved date range.
  *
- * @param {object} [overrides] - Optional overrides for seed, year, probabilities, etc.
- * @returns {object} Complete simulated calendar JSON payload.
+ * @param {object} [overrides] - Optional overrides for seed, year, days, startDate, endDate, probabilities, etc.
+ * @returns {object} Complete contribution schedule payload.
  */
-export function generateSimulatedCalendar(overrides = {}) {
+export function generateContributionPlan(overrides = {}) {
   const config = buildConfig(overrides);
-  const yearMeta = getYearMetadata(config.year);
-  const pattern = generateContributionPattern(yearMeta.totalDays, config);
-  const { metadata, monthLabels, contributions } = mapActivitiesToCalendar(
-    config.year,
+  const range = resolveDateRange({
+    year: config.year,
+    days: config.days,
+    startDate: config.startDate,
+    endDate: config.endDate,
+    rollingWeeks: config.rollingWeeks,
+    allowFuture: config.allowFuture,
+  });
+
+  const startM = moment.utc(range.startDate, 'YYYY-MM-DD', true);
+  const endM = moment.utc(range.endDate, 'YYYY-MM-DD', true);
+  const totalDays = endM.diff(startM, 'days') + 1;
+
+  const pattern = generateContributionPattern(totalDays, config);
+  const { metadata, monthLabels, contributions } = mapActivitiesToRange(
+    range.startDate,
+    range.endDate,
     pattern,
   );
 
   const summary = summarizeContributions(contributions);
 
   return {
-    simulated: true,
-    notice:
-      'Simulated contribution preview data only. No historical commits or artificial Git activity are generated.',
+    simulated: false,
+    mode: 'git',
+    rangeMode: range.mode,
     generatedAt: moment.utc().toISOString(),
     year: metadata.year,
     isLeapYear: metadata.isLeapYear,
     seed: config.seed,
+    seedIsRandom: config.seedIsRandom,
     calendar: {
       startDate: metadata.startDate,
       endDate: metadata.endDate,
@@ -100,29 +113,40 @@ export function generateSimulatedCalendar(overrides = {}) {
 }
 
 /**
- * Persists simulated contribution JSON asynchronously to disk.
+ * Backwards-compatible alias for generating a contribution schedule.
+ *
+ * @param {object} [overrides]
+ */
+export function generateSimulatedCalendar(overrides = {}) {
+  return generateContributionPlan(overrides);
+}
+
+/**
+ * Persists contribution JSON asynchronously to disk.
  *
  * @param {object} data
  * @param {string} [outputPath]
+ * @param {string} [baseDir]
  * @returns {Promise<string>} Resolved absolute path written.
  */
-export async function saveContributionsJson(data, outputPath) {
+export async function saveContributionsJson(data, outputPath, baseDir = process.cwd()) {
   const config = buildConfig();
-  const resolvedPath = path.resolve(process.cwd(), outputPath || config.paths.dataFile);
+  const resolvedPath = path.resolve(baseDir, outputPath || config.paths.dataFile);
   await fs.mkdir(path.dirname(resolvedPath), { recursive: true });
   await fs.writeFile(resolvedPath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
   return resolvedPath;
 }
 
 /**
- * Loads simulated contribution JSON asynchronously from disk.
+ * Loads contribution JSON asynchronously from disk.
  *
  * @param {string} [inputPath]
+ * @param {string} [baseDir]
  * @returns {Promise<object>}
  */
-export async function loadContributionsJson(inputPath) {
+export async function loadContributionsJson(inputPath, baseDir = process.cwd()) {
   const config = buildConfig();
-  const resolvedPath = path.resolve(process.cwd(), inputPath || config.paths.dataFile);
+  const resolvedPath = path.resolve(baseDir, inputPath || config.paths.dataFile);
   const raw = await fs.readFile(resolvedPath, 'utf8');
   return JSON.parse(raw);
 }

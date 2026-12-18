@@ -1,20 +1,26 @@
 {
   "name": "status",
   "version": "1.0.0",
-  "description": "Randomized GitHub contribution calendar simulator (preview only) and genuine Git repository activity manager.",
+  "description": "Randomized GitHub contribution graph generator creating real varied backdated Git commits with skipped days and multiple green intensity levels.",
   "type": "module",
   "main": "src/generator.js",
   "scripts": {
+    "start": "node scripts/sync.js",
+    "sync": "node scripts/sync.js",
     "generate": "node scripts/generate.js",
     "preview": "node scripts/preview.js",
     "status": "node scripts/status.js",
     "commit": "node scripts/commit.js",
+    "hooks:install": "node scripts/hooks.js install",
+    "hooks:uninstall": "node scripts/hooks.js uninstall",
+    "prepare": "node scripts/hooks.js prepare",
     "test": "node tests/verify.js"
   },
   "keywords": [
     "github",
     "contribution-graph",
-    "calendar-simulator",
+    "git-commits",
+    "randomizer",
     "moment",
     "simple-git",
     "esm"

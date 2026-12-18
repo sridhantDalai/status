@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GitHub Contribution Calendar Simulator (Preview Only)</title>
+  <title>GitHub Contribution Calendar</title>
   <style>
     :root {
       --bg-page: #f6f8fa;
@@ -396,18 +396,18 @@
 </head>
 <body>
   <div class="container">
-    <div class="sim-banner" role="note">
-      <span class="sim-badge">Simulated Preview</span>
-      <div>
-        <strong>Visualization Only:</strong> All counts and activity levels below are randomly generated from
-        <code>data/contributions.json</code>. This simulator never creates artificial Git commits or alters repository history.
+    <div id="modeBanner" class="sim-banner" role="note">
+      <span id="modeBadge" class="sim-badge">Git History</span>
+      <div id="modeNotice">
+        Showing the contribution schedule stored in <code>data/contributions.json</code>.
+        Run <code>npm run generate</code> or <code>npm run sync</code> to commit randomized green activity and push to GitHub.
       </div>
     </div>
 
     <div class="header">
       <div>
-        <h1>Contribution Calendar Preview</h1>
-        <p class="subtitle">Weighted random activity pattern mapped to GitHub X/Y calendar coordinates</p>
+        <h1>GitHub Contribution Calendar</h1>
+        <p class="subtitle">Randomized daily commit levels mapped to GitHub X/Y calendar coordinates</p>
       </div>
       <div class="controls">
         <button id="reloadBtn" class="btn" type="button">Reload Data</button>
@@ -445,19 +445,19 @@
           <button class="legend-box" data-level="1" title="Filter level 1 (low: 1-2)" type="button"></button>
           <button class="legend-box" data-level="2" title="Filter level 2 (medium: 3-5)" type="button"></button>
           <button class="legend-box" data-level="3" title="Filter level 3 (high: 6-9)" type="button"></button>
-          <button class="legend-box" data-level="4" title="Filter level 4 (very high: 10-12)" type="button"></button>
+          <button class="legend-box" data-level="4" title="Filter level 4 (very high: 10-15)" type="button"></button>
           <span>More</span>
         </div>
       </div>
     </div>
 
     <div id="distributionCard" class="card" hidden>
-      <h2 class="graph-title" style="margin-bottom: 10px;">Simulated Distribution Breakdown</h2>
+      <h2 class="graph-title" style="margin-bottom: 10px;">Activity Distribution Breakdown</h2>
       <table class="distribution-table">
         <thead>
           <tr>
             <th>Activity Tier</th>
-            <th>Simulated Range</th>
+            <th>Commit Range</th>
             <th>Days</th>
             <th>Actual Share</th>
             <th>Configured Target</th>
@@ -522,12 +522,15 @@
 
     function renderStats(data) {
       const leapLabel = data.isLeapYear ? ' (Leap Year)' : '';
+      const rangeLabel = data.year
+        ? `${data.year}${leapLabel}`
+        : `${data.calendar.startDate} .. ${data.calendar.endDate}`;
       const cards = [
-        { label: 'Simulated Total', value: data.summary.totalContributions.toLocaleString() },
-        { label: `Calendar Days (${data.year}${leapLabel})`, value: `${data.calendar.totalDays} days` },
-        { label: 'Active / Inactive Days', value: `${data.summary.activeDays} / ${data.summary.inactiveDays}` },
+        { label: data.simulated ? 'Simulated Total' : 'Total Commits', value: data.summary.totalContributions.toLocaleString() },
+        { label: `Calendar Days (${rangeLabel})`, value: `${data.calendar.totalDays} days` },
+        { label: 'Active / Skipped Days', value: `${data.summary.activeDays} / ${data.summary.inactiveDays}` },
         { label: 'Longest Active Streak', value: `${data.summary.longestActiveStreak} days` },
-        { label: 'Longest Inactive Gap', value: `${data.summary.longestInactiveStreak} days` },
+        { label: 'Longest Skipped Gap', value: `${data.summary.longestInactiveStreak} days` },
       ];
 
       els.statsGrid.innerHTML = '';
@@ -544,7 +547,11 @@
 
     function renderCalendar(data) {
       const totalWeeks = data.calendar.totalWeeks;
-      els.graphTitle.textContent = `${data.summary.totalContributions.toLocaleString()} simulated contributions in ${data.year}`;
+      const periodText = data.year
+        ? `in ${data.year}`
+        : `from ${data.calendar.startDate} to ${data.calendar.endDate}`;
+      const noun = data.simulated ? 'simulated contributions' : 'commits';
+      els.graphTitle.textContent = `${data.summary.totalContributions.toLocaleString()} ${noun} ${periodText}`;
       els.seedInfo.textContent = `Seed: "${data.seed}"`;
       els.gridMeta.textContent =
         `Grid: ${totalWeeks} week columns (X) × 7 weekday rows (Y) · Starts ${WEEKDAYS[data.calendar.startWeekday]}`;
@@ -587,7 +594,7 @@
         cell.style.gridRow = String(item.y + 1);
         cell.setAttribute(
           'aria-label',
-          `${item.count} simulated contributions on ${item.date} (${item.type})`,
+          `${item.count} contribution${item.count === 1 ? '' : 's'} on ${item.date} (${item.type})`,
         );
 
         if (activeLevelFilter !== null && item.level !== activeLevelFilter) {
@@ -622,7 +629,7 @@
           <td class="tier-target"></td>
         `;
         tr.querySelector('.tier-name').textContent = `${levelMeta.label} (Level ${levelMeta.level})`;
-        tr.querySelector('.tier-range').textContent = `${rangeText} simulated`;
+        tr.querySelector('.tier-range').textContent = `${rangeText} commits`;
         tr.querySelector('.tier-days').textContent = `${dist.days}`;
         tr.querySelector('.tier-actual').textContent = `${dist.percentage.toFixed(2)}%`;
         tr.querySelector('.tier-target').textContent =
@@ -634,6 +641,19 @@
 
     function renderDataset(data) {
       currentDataset = data;
+      const badge = document.getElementById('modeBadge');
+      const notice = document.getElementById('modeNotice');
+      if (badge && notice) {
+        if (data.simulated) {
+          badge.textContent = 'Preview Only';
+          notice.innerHTML =
+            '<strong>Preview Mode:</strong> Showing un-committed preview data from <code>data/contributions.json</code>. Run <code>npm run generate</code> without <code>--preview-only</code> to create real Git commits.';
+        } else {
+          badge.textContent = 'Git Commits';
+          notice.innerHTML =
+            '<strong>Git History Synced:</strong> Showing real randomized commits written to Git history via <code>data/contributions.json</code>. Push to GitHub to display on your profile.';
+        }
+      }
       els.statusMessage.innerHTML = '';
       applyPaletteVars(data.levels);
       renderStats(data);
@@ -682,8 +702,8 @@
       const count = Number(cell.dataset.count);
       const countText =
         count === 0
-          ? 'No simulated contributions'
-          : `${count} simulated contribution${count === 1 ? '' : 's'}`;
+          ? 'No contributions (skipped)'
+          : `${count} contribution${count === 1 ? '' : 's'}`;
 
       const rect = cell.getBoundingClientRect();
       els.tooltip.innerHTML = `
