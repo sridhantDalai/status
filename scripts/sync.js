@@ -24,6 +24,7 @@ function parseArgs(argv) {
     else if (arg === '--seed' || arg === '-s') options.seed = argv[++i];
     else if (arg === '--year') options.year = Number(argv[++i]);
     else if (arg === '--days' || arg === '-d') options.days = Number(argv[++i]);
+    else if (arg === '--scale') options.scale = Number(argv[++i]);
     else if (arg === '--message' || arg === '-m') options.message = argv[++i];
     else if (arg === '--remote' || arg === '-r') options.remote = argv[++i];
     else if (arg === '--help' || arg === '-h') options.help = true;
@@ -77,6 +78,7 @@ Usage:
   if (args.seed !== undefined) overrides.seed = args.seed;
   if (args.year !== undefined) overrides.year = args.year;
   if (args.days !== undefined) overrides.days = args.days;
+  if (args.scale !== undefined) overrides.scale = args.scale;
 
   const plan = generateContributionPlan(overrides);
   const genRes = await applyContributionCommits({

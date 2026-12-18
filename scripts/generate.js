@@ -34,6 +34,10 @@ function parseCliArgs(argv) {
       options.inactiveProbability = Number(argv[++i]);
     } else if (arg.startsWith('--inactive=')) {
       options.inactiveProbability = Number(arg.slice('--inactive='.length));
+    } else if (arg === '--scale') {
+      options.scale = Number(argv[++i]);
+    } else if (arg.startsWith('--scale=')) {
+      options.scale = Number(arg.slice('--scale='.length));
     } else if (arg === '--out' || arg === '-o') {
       options.out = argv[++i];
     } else if (arg.startsWith('--out=')) {
@@ -65,7 +69,8 @@ Options:
   --days, -d <N>         Target the last N days ending today (default: rolling 52 weeks)
   --from <YYYY-MM-DD>    Custom start date
   --to <YYYY-MM-DD>      Custom end date
-  --inactive <0..1>      Probability of skipping a day with 0 commits (default: 0.25)
+  --inactive <0..1>      Probability of skipping a day with 0 commits (default: 0.30)
+  --scale <multiplier>   Multiply active commit counts (default: 1; e.g. 2 for darker greens)
   --append, -a           Add randomized commits even on dates already generated
   --preview-only         Only write data/contributions.json without creating Git commits
   --allow-future         Allow dates after today
@@ -91,6 +96,7 @@ async function main() {
   if (args.inactiveProbability !== undefined) {
     overrides.inactiveProbability = args.inactiveProbability;
   }
+  if (args.scale !== undefined) overrides.scale = args.scale;
   if (args.allowFuture) overrides.allowFuture = true;
 
   if (args.auto) {

@@ -37,6 +37,8 @@ function parseArgs(argv) {
       options.year = Number(argv[++i]);
     } else if (arg === '--days' || arg === '-d') {
       options.days = Number(argv[++i]);
+    } else if (arg === '--scale') {
+      options.scale = Number(argv[++i]);
     } else if (arg === '--help' || arg === '-h') {
       options.help = true;
     }
@@ -125,6 +127,7 @@ Options:
     if (args.seed !== undefined) overrides.seed = args.seed;
     if (args.year !== undefined) overrides.year = args.year;
     if (args.days !== undefined) overrides.days = args.days;
+    if (args.scale !== undefined) overrides.scale = args.scale;
 
     const plan = generateContributionPlan(overrides);
     const genRes = await applyContributionCommits({

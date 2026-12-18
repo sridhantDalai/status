@@ -87,6 +87,11 @@ test('randomizer produces truly random plans by default and deterministic plans 
   const detB = generateContributionPlan({ seed: 'fixed-seed-1', year: 2025 });
   assert.equal(detA.seedIsRandom, false);
   assert.deepEqual(detA.contributions, detB.contributions);
+
+  const scaled = generateContributionPlan({ seed: 'fixed-seed-1', year: 2025, scale: 3 });
+  assert.equal(scaled.levels['very-high'].minCount, 18);
+  assert.equal(scaled.levels['very-high'].maxCount, 24);
+  assert.ok(scaled.summary.totalContributions > detA.summary.totalContributions * 2);
 });
 
 test('weighted distribution covers skipped days and all 4 green intensity levels cleanly', () => {

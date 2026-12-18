@@ -52,6 +52,10 @@ export const DEFAULT_CONFIG = {
     clusterLength: { min: 2, max: 3 },
   },
 
+  // Commit count multiplier (default 1 keeps a full 52-week year ~750-850 commits).
+  // Increase (e.g. 2 or 3) if your GitHub profile already has high-commit days (>15).
+  scale: 1,
+
   // Commit count bounds, intensity levels (0-4), and GitHub light/dark palette.
   levels: {
     inactive: {
@@ -200,12 +204,25 @@ export function buildConfig(overrides = {}) {
     normalizedProbabilities[type] = rawWeights[type] / totalWeight;
   }
 
+  const scale =
+    overrides.scale !== undefined && overrides.scale !== null ? Number(overrides.scale) : DEFAULT_CONFIG.scale;
+  if (!Number.isFinite(scale) || scale <= 0 || scale > 20) {
+    throw new RangeError(`Invalid scale "${overrides.scale}". Expected a number between 0 and 20 (exclusive of 0).`);
+  }
+
   const levels = {};
   for (const type of ACTIVITY_TYPES) {
+    const baseLevel = DEFAULT_CONFIG.levels[type];
+    const overrideLevel = overrides.levels?.[type] || {};
     const mergedLevel = {
-      ...DEFAULT_CONFIG.levels[type],
-      ...(overrides.levels?.[type] || {}),
+      ...baseLevel,
+      ...overrideLevel,
     };
+
+    if (type !== 'inactive' && scale !== 1 && overrideLevel.minCount === undefined && overrideLevel.maxCount === undefined) {
+      mergedLevel.minCount = Math.max(1, Math.round(baseLevel.minCount * scale));
+      mergedLevel.maxCount = Math.max(mergedLevel.minCount, Math.round(baseLevel.maxCount * scale));
+    }
 
     if (
       !Number.isInteger(mergedLevel.minCount) ||
@@ -224,6 +241,7 @@ export function buildConfig(overrides = {}) {
   return {
     seed,
     seedIsRandom: !hasExplicitSeed,
+    scale,
     rollingWeeks,
     year,
     days,
