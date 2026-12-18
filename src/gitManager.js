@@ -686,17 +686,21 @@ export async function commitGenuineChanges(options = {}) {
 
 /**
  * Pushes committed history to a configured remote after confirmation (or `confirm: true`).
+ * Automatically chunks large commit batches (`> maxCommitsPerPush`, default 750) so GitHub's
+ * 1,000-commit-per-push contribution indexer processes every single commit.
  *
  * @param {object} options
  * @param {string} [options.repoPath]
  * @param {string} [options.remote='origin']
  * @param {string} [options.branch]
+ * @param {number} [options.maxCommitsPerPush=750]
  * @param {boolean | ((details: object) => Promise<boolean>|boolean)} options.confirm
  */
 export async function pushChanges({
   repoPath = process.cwd(),
   remote = 'origin',
   branch,
+  maxCommitsPerPush = 750,
   confirm,
 } = {}) {
   const repoStatus = await getRepoStatus(repoPath);
@@ -743,12 +747,57 @@ export async function pushChanges({
   }
 
   const git = createGitClient(repoStatus.rootDir);
+  const chunkLimit = Number.isInteger(maxCommitsPerPush) && maxCommitsPerPush > 0
+    ? maxCommitsPerPush
+    : 750;
+
+  let unpushedHashes = [];
+  const lsRes = await runGitProcess(['ls-remote', '--heads', remote, targetBranch], {
+    cwd: repoStatus.rootDir,
+  });
+  const remoteLine = lsRes.code === 0 ? lsRes.stdout.trim().split(/\r?\n/)[0] : '';
+  const remoteTipSha = remoteLine ? remoteLine.split(/\s+/)[0] : '';
+
+  if (remoteTipSha) {
+    const hasTip = await runGitProcess(['cat-file', '-e', `${remoteTipSha}^{commit}`], {
+      cwd: repoStatus.rootDir,
+    });
+    if (hasTip.code === 0) {
+      const revRes = await runGitProcess(
+        ['rev-list', '--reverse', `${remoteTipSha}..HEAD`],
+        { cwd: repoStatus.rootDir },
+      );
+      if (revRes.code === 0) {
+        unpushedHashes = revRes.stdout.split(/\r?\n/).filter(Boolean);
+      }
+    }
+  } else {
+    const revRes = await runGitProcess(['rev-list', '--reverse', 'HEAD'], {
+      cwd: repoStatus.rootDir,
+    });
+    if (revRes.code === 0) {
+      unpushedHashes = revRes.stdout.split(/\r?\n/).filter(Boolean);
+    }
+  }
+
+  let chunksPushed = 0;
+  if (unpushedHashes.length > chunkLimit) {
+    for (let endIdx = chunkLimit - 1; endIdx < unpushedHashes.length - 1; endIdx += chunkLimit) {
+      const chunkSha = unpushedHashes[endIdx];
+      await git.push([remote, `${chunkSha}:refs/heads/${targetBranch}`]);
+      chunksPushed += 1;
+    }
+  }
+
   const pushResult = await git.push(['-u', remote, targetBranch]);
+  chunksPushed += 1;
 
   return {
     pushed: true,
     cancelled: false,
     ...details,
+    commitsPushed: unpushedHashes.length,
+    chunksPushed,
     result: pushResult,
   };
 }

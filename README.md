@@ -4,12 +4,13 @@ A Node.js (ES Modules) project that generates completely randomized GitHub contr
 
 ## How It Works
 
-- **True Randomness by Default (`src/randomizer.js`)**: Uses `crypto` random seeds per run (or `--seed <value>` for reproducible patterns) to produce non-repetitive daily commit counts across 5 intensity tiers:
-  - `inactive` (Level 0, `0` commits — ~25% skipped days)
-  - `low` (Level 1, `1–2` commits — ~25%)
-  - `medium` (Level 2, `3–5` commits — ~24%)
-  - `high` (Level 3, `6–9` commits — ~16%)
-  - `very-high` (Level 4, `10–15` commits — ~10%)
+- **True Randomness by Default (`src/randomizer.js`)**: Uses `crypto` random seeds per run (or `--seed <value>` for reproducible patterns) to produce non-repetitive daily commit counts across 5 intensity tiers (~750–850 total commits per 52-week year, staying safely under GitHub's 1,000-commit per-push indexing cap):
+  - `inactive` (Level 0, `0` commits — ~30% skipped days)
+  - `low` (Level 1, `1` commit — ~24%)
+  - `medium` (Level 2, `2–3` commits — ~22%)
+  - `high` (Level 3, `4–5` commits — ~14%)
+  - `very-high` (Level 4, `6–8` commits — ~10%)
+- **Chunked Push Support (`src/gitManager.js`)**: `npm run sync` and `npm run commit -- --push` automatically split pushes larger than 750 commits into sequential chunks so GitHub's contribution indexer processes 100% of pushed commits.
 - **Rolling GitHub Profile Grid (`src/calendar.js`)**: Targets GitHub's exact 52-week rolling profile window ending today (never generating invisible future commits unless `--allow-future` is passed), or supports `--year <yyyy>`, `--days <N>`, and `--from`/`--to`.
 - **Fast Real Git History (`src/gitManager.js`)**: Writes genuine non-empty commits via `git fast-import` using your verified `user.name` and `user.email`, placing past commits around midday UTC (`09:00–15:00 UTC`) so dates stay consistent across UTC, `+05:30`, and Americas timezones.
 - **Automatic Commit Hook (`.githooks/post-commit`)**: When enabled (`npm run hooks:install`, auto-configured on `npm install`), any regular `git commit` automatically fills ungenerated days up to today without duplicating already-populated dates — so `git commit` + `git push` keeps your GitHub contribution status green automatically.

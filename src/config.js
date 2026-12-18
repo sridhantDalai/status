@@ -29,14 +29,16 @@ export const DEFAULT_CONFIG = {
   allowFuture: false,
 
   // Probability (0..1) of skipping a day completely (0 commits, blank square).
-  inactiveProbability: 0.25,
+  inactiveProbability: 0.30,
 
   // Target probabilities (0..1) for active green intensity tiers.
   // Together with inactiveProbability these sum to 1.00 (100%).
+  // Commit counts are tuned so a full 52-week year totals ~750-850 commits,
+  // staying safely below GitHub's 1,000-commit per-push indexing cap.
   activityProbabilities: {
-    low: 0.25,
-    medium: 0.24,
-    high: 0.16,
+    low: 0.24,
+    medium: 0.22,
+    high: 0.14,
     'very-high': 0.10,
   },
 
@@ -66,7 +68,7 @@ export const DEFAULT_CONFIG = {
       type: 'low',
       label: 'Low',
       minCount: 1,
-      maxCount: 2,
+      maxCount: 1,
       color: '#9be9a8',
       darkColor: '#0e4429',
     },
@@ -74,8 +76,8 @@ export const DEFAULT_CONFIG = {
       level: 2,
       type: 'medium',
       label: 'Medium',
-      minCount: 3,
-      maxCount: 5,
+      minCount: 2,
+      maxCount: 3,
       color: '#40c463',
       darkColor: '#006d32',
     },
@@ -83,8 +85,8 @@ export const DEFAULT_CONFIG = {
       level: 3,
       type: 'high',
       label: 'High',
-      minCount: 6,
-      maxCount: 9,
+      minCount: 4,
+      maxCount: 5,
       color: '#30a14e',
       darkColor: '#26a641',
     },
@@ -92,8 +94,8 @@ export const DEFAULT_CONFIG = {
       level: 4,
       type: 'very-high',
       label: 'Very high',
-      minCount: 10,
-      maxCount: 15,
+      minCount: 6,
+      maxCount: 8,
       color: '#216e39',
       darkColor: '#39d353',
     },

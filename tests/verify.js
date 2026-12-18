@@ -112,10 +112,10 @@ test('weighted distribution covers skipped days and all 4 green intensity levels
     ACTIVITY_TYPES.map((t) => [t, totals[t] / totalDaysObserved]),
   );
 
-  assert.ok(Math.abs(shares.inactive - 0.25) < 0.025, `inactive share: ${shares.inactive}`);
-  assert.ok(Math.abs(shares.low - 0.25) < 0.025, `low share: ${shares.low}`);
-  assert.ok(Math.abs(shares.medium - 0.24) < 0.025, `medium share: ${shares.medium}`);
-  assert.ok(Math.abs(shares.high - 0.16) < 0.025, `high share: ${shares.high}`);
+  assert.ok(Math.abs(shares.inactive - 0.30) < 0.025, `inactive share: ${shares.inactive}`);
+  assert.ok(Math.abs(shares.low - 0.24) < 0.025, `low share: ${shares.low}`);
+  assert.ok(Math.abs(shares.medium - 0.22) < 0.025, `medium share: ${shares.medium}`);
+  assert.ok(Math.abs(shares.high - 0.14) < 0.025, `high share: ${shares.high}`);
   assert.ok(Math.abs(shares['very-high'] - 0.10) < 0.02, `very-high share: ${shares['very-high']}`);
 
   const singleYear = generateContributionPlan({ seed: 'single-check', days: 365 });
@@ -220,13 +220,15 @@ test('applyContributionCommits creates real backdated commits, supports fill/app
     });
     assert.equal(appendRes.commitsCreated, appendPlan.summary.totalContributions);
 
-    // 6. Push to bare remote and verify remote received all commits
+    // 6. Push to bare remote using chunked batches and verify remote received all commits
     const pushRes = await pushChanges({
       repoPath: repoDir,
       remote: 'origin',
+      maxCommitsPerPush: 30,
       confirm: true,
     });
     assert.equal(pushRes.pushed, true);
+    assert.ok(pushRes.chunksPushed >= 2, `Expected chunked push, got ${pushRes.chunksPushed} chunk(s)`);
 
     const remoteCount = spawnSync('git', ['rev-list', '--count', 'main'], {
       cwd: bareRemoteDir,
